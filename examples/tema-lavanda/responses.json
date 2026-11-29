@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.tema.lavanda.info",
+      "match": {},
+      "result": {
+        "label": "Tema Lavanda · demonstração"
+      }
+    }
+  ]
+}

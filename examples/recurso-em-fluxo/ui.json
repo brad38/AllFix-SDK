@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Recurso em fluxo",
+      "components": [
+        {
+          "id": "importar",
+          "kind": "button",
+          "props": {
+            "label": "Importar exemplo",
+            "action": "importar"
+          }
+        },
+        {
+          "id": "conferir",
+          "kind": "button",
+          "props": {
+            "label": "Conferir tamanho",
+            "action": "conferir"
+          }
+        },
+        {
+          "id": "tamanho",
+          "kind": "counter",
+          "props": {
+            "value": {
+              "bind": "result.size",
+              "fallback": 0
+            },
+            "label": "Total em bytes"
+          }
+        },
+        {
+          "id": "andamento",
+          "kind": "progress",
+          "props": {
+            "value": {
+              "bind": "progress.percent",
+              "fallback": 0
+            },
+            "max": 100,
+            "label": "Importação"
+          }
+        }
+      ]
+    }
+  ]
+}

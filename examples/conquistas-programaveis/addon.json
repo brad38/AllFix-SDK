@@ -1,0 +1,30 @@
+{
+  "manifest_version": 1,
+  "id": "exemplos.conquistas-programaveis",
+  "name": "Conquistas por placar",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplos.conquistas-programaveis.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "events.subscribe",
+    "addons.invoke",
+    "runtime.program",
+    "addon.data.read",
+    "addon.data.write",
+    "network.request",
+    "network.loopback",
+    "library.read",
+    "game.files.read"
+  ],
+  "min_sdk_version": "1.8.0",
+  "extension": "extension.json",
+  "ui": "ui.json",
+  "service_origins": [
+    "http://127.0.0.1:8765"
+  ],
+  "program": "program.json"
+}

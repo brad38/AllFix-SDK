@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "importar",
+      "title": "Importar exemplo",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.files",
+          "version": "1.0.0",
+          "operation": "import",
+          "arguments": {
+            "path": "dados/recurso.txt",
+            "sha256": "1a42f85a44a34e69c26f7c5f120ccd602583ed7bec80717c12f5eb497526b864"
+          }
+        }
+      ]
+    },
+    {
+      "id": "conferir",
+      "title": "Conferir tamanho",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.files",
+          "version": "1.0.0",
+          "operation": "stat",
+          "arguments": {
+            "path": "dados/recurso.txt"
+          }
+        }
+      ]
+    }
+  ]
+}

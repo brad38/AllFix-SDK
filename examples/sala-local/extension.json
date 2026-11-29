@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "conectar",
+      "title": "Conectar ou reconectar",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "open",
+          "arguments": {
+            "url": "ws://127.0.0.1:8765/sala"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "set",
+          "arguments": {
+            "key": "sessao",
+            "value": {
+              "bind": "result.session_id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "participantes",
+      "title": "Enviar nome e pedir participantes",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "sessao"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "send",
+          "arguments": {
+            "session_id": {
+              "bind": "result.value"
+            },
+            "message": {
+              "type": "join",
+              "player": {
+                "bind": "fields.nome"
+              }
+            }
+          }
+        }
+      ],
+      "fields": [
+        {
+          "id": "nome",
+          "label": "Nome de teste",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "enviar",
+      "title": "Enviar mensagem",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "sessao"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "send",
+          "arguments": {
+            "session_id": {
+              "bind": "result.value"
+            },
+            "message": {
+              "type": "chat",
+              "text": {
+                "bind": "fields.mensagem"
+              }
+            }
+          }
+        }
+      ],
+      "fields": [
+        {
+          "id": "mensagem",
+          "label": "Mensagem de teste",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "receber",
+      "title": "Receber próxima mensagem",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "sessao"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "receive",
+          "arguments": {
+            "session_id": {
+              "bind": "result.value"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "estado",
+      "title": "Consultar conexão",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "sessao"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "status",
+          "arguments": {
+            "session_id": {
+              "bind": "result.value"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fechar",
+      "title": "Fechar conexão",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "sessao"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "network.session",
+          "version": "1.0.0",
+          "operation": "close",
+          "arguments": {
+            "session_id": {
+              "bind": "result.value"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

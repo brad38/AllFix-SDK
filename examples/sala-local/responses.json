@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.sala-local.info",
+      "match": {},
+      "result": {
+        "label": "Sala local de teste"
+      }
+    }
+  ]
+}

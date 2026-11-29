@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Calculadora de exemplo",
+      "components": [
+        {
+          "id": "boas-vindas",
+          "kind": "heading",
+          "props": {
+            "text": "Calculadora de exemplo"
+          }
+        },
+        {
+          "id": "calcular",
+          "kind": "button",
+          "props": {
+            "label": "Calcular e salvar",
+            "action": "hello"
+          }
+        },
+        {
+          "id": "ler",
+          "kind": "button",
+          "props": {
+            "label": "Ler cálculo salvo",
+            "action": "load"
+          }
+        },
+        {
+          "id": "resultado",
+          "kind": "counter",
+          "props": {
+            "value": {
+              "bind": "result.value.score",
+              "fallback": 0
+            },
+            "label": "Resultado"
+          }
+        }
+      ]
+    },
+    {
+      "id": "atalho",
+      "point": "app.header.actions",
+      "components": [
+        {
+          "id": "abrir",
+          "kind": "button",
+          "props": {
+            "label": "Abrir painel",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "situacao",
+      "point": "app.footer.status",
+      "components": [
+        {
+          "id": "pronto",
+          "kind": "status",
+          "props": {
+            "text": "Painel ativo",
+            "tone": "accent"
+          }
+        }
+      ]
+    }
+  ]
+}

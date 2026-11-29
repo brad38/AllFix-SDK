@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "informacoes",
+      "point": "settings.sections",
+      "components": [
+        {
+          "id": "texto",
+          "kind": "text",
+          "props": {
+            "text": "Tema Lavanda muda apenas os tokens declarados. Use o controle de tema do All-Fix para restaurar o tema padrão."
+          }
+        }
+      ],
+      "title": "Tema Lavanda"
+    }
+  ],
+  "theme": {
+    "order": 0,
+    "tokens": {
+      "accent": "#AA86FF",
+      "surface": "#171522",
+      "panel": "#252033",
+      "border": "#514267",
+      "radius": 14,
+      "density": "compact"
+    }
+  }
+}

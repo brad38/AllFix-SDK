@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.avancado.info",
+      "match": {},
+      "result": {
+        "label": "Painel avançado"
+      }
+    }
+  ]
+}

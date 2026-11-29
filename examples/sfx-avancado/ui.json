@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "components": [
+        {
+          "id": "sons",
+          "kind": "select",
+          "props": {
+            "label": "Selecionar prévia",
+            "setting": "som"
+          }
+        },
+        {
+          "id": "pulso-previa",
+          "kind": "button",
+          "props": {
+            "label": "Ouvir pulso",
+            "icon": "sound",
+            "action": "pulso"
+          },
+          "when": {
+            "path": "settings.som",
+            "op": "eq",
+            "value": "Pulso"
+          }
+        },
+        {
+          "id": "suave-previa",
+          "kind": "button",
+          "props": {
+            "label": "Ouvir suave",
+            "icon": "sound",
+            "action": "suave"
+          },
+          "when": {
+            "path": "settings.som",
+            "op": "eq",
+            "value": "Suave"
+          }
+        },
+        {
+          "id": "evento-game",
+          "kind": "switch",
+          "props": {
+            "label": "Pulso ao iniciar jogo",
+            "setting": "iniciar"
+          }
+        },
+        {
+          "id": "evento-instalacao",
+          "kind": "switch",
+          "props": {
+            "label": "Suave ao concluir instalação",
+            "setting": "instalar"
+          }
+        }
+      ],
+      "title": "Sons de exemplo"
+    }
+  ]
+}

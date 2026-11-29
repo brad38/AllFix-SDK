@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.caderno.sessoes.info",
+      "match": {},
+      "result": {
+        "label": "Caderno de sessões · demonstração"
+      }
+    }
+  ]
+}

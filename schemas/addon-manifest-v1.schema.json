@@ -51,17 +51,29 @@
       "uniqueItems": true,
       "items": {
         "enum": [
+          "addon.data.read",
+          "addon.data.write",
+          "addon.files.read",
+          "addon.files.write",
           "addons.invoke",
           "audio.play",
+          "events.publish",
           "events.subscribe",
           "files.modify",
+          "game.files.read",
+          "game.process.read",
           "library.metadata.write",
           "library.read",
           "network.download",
+          "network.loopback",
+          "network.request",
+          "runtime.program",
           "storage.own",
-          "ui.contribute"
+          "ui.contribute",
+          "ui.theme"
         ]
-      }
+      },
+      "maxItems": 20
     },
     "priority": {
       "type": "integer",
@@ -110,8 +122,144 @@
     },
     "extension": {
       "const": "extension.json"
+    },
+    "ui": {
+      "const": "ui.json"
+    },
+    "program": {
+      "const": "program.json"
+    },
+    "service_origins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^(?:(?:https|wss)://[a-z0-9-]+(?:\\.[a-z0-9-]+)+|(?:http|ws)://127\\.0\\.0\\.1:[1-9][0-9]{0,4})$"
+      }
     }
   },
+  "dependentRequired": {
+    "ui": [
+      "extension",
+      "min_sdk_version"
+    ],
+    "program": [
+      "extension",
+      "min_sdk_version"
+    ],
+    "service_origins": [
+      "extension",
+      "min_sdk_version"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "ui"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "ui.contribute"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "permissions": {
+            "not": {
+              "contains": {
+                "const": "ui.theme"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "program"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "runtime.program"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "service_origins"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "network.request"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "runtime.program"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "program"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "enum": [
+                "addon.data.read",
+                "addon.data.write",
+                "runtime.program",
+                "game.process.read",
+                "game.files.read",
+                "network.request",
+                "network.loopback",
+                "events.publish",
+                "addon.files.write",
+                "addon.files.read"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "extension",
+          "min_sdk_version"
+        ]
+      }
+    }
+  ],
   "if": {
     "required": [
       "extension"

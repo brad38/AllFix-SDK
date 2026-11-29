@@ -1,0 +1,18 @@
+{
+  "manifest_version": 1,
+  "id": "exemplo.tema.lavanda",
+  "name": "Tema Lavanda · demonstração",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplo.tema.lavanda.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "ui.theme"
+  ],
+  "min_sdk_version": "1.7.0",
+  "extension": "extension.json",
+  "ui": "ui.json"
+}

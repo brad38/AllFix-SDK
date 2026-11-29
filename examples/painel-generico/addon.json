@@ -1,0 +1,18 @@
+{
+  "manifest_version": 1,
+  "id": "exemplo.caderno.sessoes",
+  "name": "Caderno de sessões · demonstração",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplo.caderno.sessoes.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "storage.own"
+  ],
+  "min_sdk_version": "1.7.0",
+  "extension": "extension.json",
+  "ui": "ui.json"
+}

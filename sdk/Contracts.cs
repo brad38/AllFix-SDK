@@ -5,7 +5,7 @@ namespace AllFix.Addons;
 public static class Protocol
 {
     public const string Version = "1.0";
-    public const string SdkVersion = "1.6.0";
+    public const string SdkVersion = "1.8.0";
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -21,6 +21,12 @@ public sealed record AddonManifest(int ManifestVersion, string Id, string Name, 
     public AddonUpdateSource? Update { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Extension { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Ui { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Program { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? ServiceOrigins { get; init; }
 }
 public sealed record AddonUpdateSource(string Repository, string AssetName, bool IncludePrereleases = false);
 public sealed record CapabilityRequest(string ApiVersion, Guid Id, string Capability, JsonElement Payload);

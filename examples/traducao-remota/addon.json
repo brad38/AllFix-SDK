@@ -1,0 +1,22 @@
+{
+  "manifest_version": 1,
+  "id": "exemplos.traducao-remota",
+  "name": "Tradução remota de teste",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplos.traducao-remota.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "library.read",
+    "storage.own",
+    "network.download",
+    "files.modify",
+    "game.files.read"
+  ],
+  "min_sdk_version": "1.8.0",
+  "extension": "extension.json",
+  "ui": "ui.json"
+}

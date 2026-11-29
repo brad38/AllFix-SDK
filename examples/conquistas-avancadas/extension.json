@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "notificar",
+      "title": "Notificar",
+      "steps": [
+        {
+          "kind": "notify",
+          "text": "Notificação ilustrativa. Nenhum jogo foi alterado."
+        }
+      ]
+    }
+  ],
+  "settings": [],
+  "subscriptions": []
+}

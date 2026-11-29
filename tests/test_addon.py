@@ -28,14 +28,15 @@ class AddonToolTests(unittest.TestCase):
     def test_packages_all_examples_and_template(self):
         with tempfile.TemporaryDirectory() as temporary:
             dirs = sorted(path for path in EXAMPLES.iterdir() if path.is_dir())
-            dirs.append(ROOT / "templates/declarativo")
+            dirs.extend(sorted(path for path in (ROOT / "templates").iterdir() if path.is_dir()))
             for directory in dirs:
                 with self.subTest(directory=directory.name):
                     output = Path(temporary) / f"{directory.name}.zip"
-                    digest = sdk.write_package(directory, output, "1.6.0")
+                    sdk_version = json.loads((directory / "addon.json").read_bytes())["min_sdk_version"]
+                    digest = sdk.write_package(directory, output, sdk_version)
                     self.assertEqual(digest, hashlib.sha256(output.read_bytes()).hexdigest())
                     self.assertEqual(sdk.read_zip(output), sdk.source_files(directory))
-                    sdk.validate(sdk.read_zip(output), "1.6.0")
+                    sdk.validate(sdk.read_zip(output), sdk_version)
 
     def test_init_build_pack_inspect_validate_and_test_commands(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -194,8 +195,9 @@ class AddonToolTests(unittest.TestCase):
     def test_schema_discriminators_match_cli(self):
         props = json.loads((ROOT / "schemas/addon-extension-v1.schema.json").read_bytes())["$defs"]
         variants = {variant["properties"]["kind"]["const"] for variant in props["step"]["oneOf"]}
-        self.assertEqual(variants, set(sdk.STEPS))
-        self.assertEqual(set(props["subscription"]["properties"]["event"]["enum"]), sdk.EVENTS)
+        self.assertEqual(variants, set(sdk.STEPS) | {"service.invoke"})
+        known_events = props["subscription"]["properties"]["event"]["anyOf"][0]["enum"]
+        self.assertEqual(set(known_events), sdk.EVENTS | sdk.service_catalog()["events"].keys())
 
 
 if __name__ == "__main__":

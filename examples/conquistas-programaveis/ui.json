@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Conquistas por placar",
+      "components": [
+        {
+          "id": "api",
+          "kind": "button",
+          "props": {
+            "label": "Consultar placar de teste",
+            "action": "api"
+          }
+        },
+        {
+          "id": "ler",
+          "kind": "button",
+          "props": {
+            "label": "Ler placar persistido",
+            "action": "ler"
+          }
+        },
+        {
+          "id": "contador",
+          "kind": "counter",
+          "props": {
+            "value": {
+              "bind": "result.value.score",
+              "fallback": 0
+            },
+            "label": "Pontos"
+          }
+        },
+        {
+          "id": "meta",
+          "kind": "progress",
+          "props": {
+            "value": {
+              "bind": "result.value.score",
+              "fallback": 0
+            },
+            "max": 100,
+            "label": "Meta de demonstração"
+          }
+        },
+        {
+          "id": "objetivo",
+          "kind": "status",
+          "props": {
+            "text": "Objetivo de 50 pontos atingido",
+            "tone": "success"
+          },
+          "when": {
+            "path": "result.value.unlocked",
+            "op": "truthy"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jogo",
+      "point": "store.game.details.tabs",
+      "title": "Conquistas por placar",
+      "components": [
+        {
+          "id": "arquivo-jogo",
+          "kind": "button",
+          "props": {
+            "label": "Ler placar do jogo",
+            "action": "arquivo"
+          }
+        },
+        {
+          "id": "ler-jogo-jogo",
+          "kind": "button",
+          "props": {
+            "label": "Ler placar salvo para este jogo",
+            "action": "ler-jogo"
+          }
+        },
+        {
+          "id": "contador-jogo",
+          "kind": "counter",
+          "props": {
+            "value": {
+              "bind": "result.value.score",
+              "fallback": 0
+            },
+            "label": "Pontos"
+          }
+        },
+        {
+          "id": "meta-jogo",
+          "kind": "progress",
+          "props": {
+            "value": {
+              "bind": "result.value.score",
+              "fallback": 0
+            },
+            "max": 100,
+            "label": "Meta de demonstração"
+          }
+        },
+        {
+          "id": "objetivo-jogo",
+          "kind": "status",
+          "props": {
+            "text": "Objetivo de 50 pontos atingido",
+            "tone": "success"
+          },
+          "when": {
+            "path": "result.value.unlocked",
+            "op": "truthy"
+          }
+        }
+      ]
+    }
+  ]
+}

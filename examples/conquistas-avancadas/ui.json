@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "state": {
+    "busca": "",
+    "quantidade": 1,
+    "progresso": 33,
+    "trilha": false
+  },
+  "assets": [
+    {
+      "id": "distintivo",
+      "path": "payload/distintivo.png",
+      "sha256": "dfb83511bb56dc4dfe20ad5bd7ba1d232877d9def03fce238cf941e07e962a7e"
+    }
+  ],
+  "collections": {
+    "conquistas": [
+      {
+        "nome": "Primeiro percurso",
+        "descricao": "Objetivo ilustrativo alcançado.",
+        "estado": "Concluído"
+      },
+      {
+        "nome": "Coleção de mapas",
+        "descricao": "Itens de exemplo para explorar o filtro.",
+        "estado": "Em andamento"
+      },
+      {
+        "nome": "Desafio final",
+        "descricao": "Objetivo ilustrativo a descobrir.",
+        "estado": "Bloqueado"
+      }
+    ]
+  },
+  "contributions": [
+    {
+      "id": "atalho-card",
+      "point": "store.game.card.actions",
+      "components": [
+        {
+          "id": "abrir-painel",
+          "kind": "button",
+          "props": {
+            "label": "Conquistas",
+            "icon": "star",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "distintivo-card",
+      "point": "store.game.card.badges",
+      "components": [
+        {
+          "id": "total-card",
+          "kind": "counter",
+          "props": {
+            "value": {
+              "bind": "state.quantidade",
+              "fallback": 1
+            },
+            "label": "Conquistas de exemplo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "biblioteca-card",
+      "point": "library.game.card.actions",
+      "components": [
+        {
+          "id": "abrir-pela-biblioteca",
+          "kind": "button",
+          "props": {
+            "label": "Conquistas",
+            "icon": "star",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "progresso-biblioteca",
+      "point": "library.game.card.content",
+      "components": [
+        {
+          "id": "barra-card",
+          "kind": "progress",
+          "props": {
+            "value": {
+              "bind": "state.progresso",
+              "fallback": 33
+            },
+            "max": 100,
+            "label": "Progresso de exemplo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aba-do-jogo",
+      "point": "store.game.details.tabs",
+      "components": [
+        {
+          "id": "texto-aba",
+          "kind": "text",
+          "props": {
+            "text": "Dados ilustrativos deste complemento."
+          }
+        },
+        {
+          "id": "barra-aba",
+          "kind": "progress",
+          "props": {
+            "value": {
+              "bind": "state.progresso",
+              "fallback": 33
+            },
+            "max": 100,
+            "label": "Progresso ilustrativo"
+          }
+        },
+        {
+          "id": "contador-aba",
+          "kind": "slider",
+          "props": {
+            "label": "Progresso ilustrativo",
+            "state": "progresso",
+            "min": 0,
+            "max": 100,
+            "step": 1
+          }
+        },
+        {
+          "id": "quantidade-aba",
+          "kind": "slider",
+          "props": {
+            "label": "Quantidade de exemplo",
+            "state": "quantidade",
+            "min": 0,
+            "max": 3,
+            "step": 1
+          }
+        },
+        {
+          "id": "ativar-aba",
+          "kind": "checkbox",
+          "props": {
+            "label": "Exibir o detalhe de exemplo",
+            "state": "trilha"
+          }
+        },
+        {
+          "id": "nota-aba",
+          "kind": "status",
+          "props": {
+            "text": "Detalhe ativado",
+            "tone": "accent"
+          },
+          "when": {
+            "path": "state.trilha",
+            "op": "truthy"
+          }
+        },
+        {
+          "id": "notificar-aba",
+          "kind": "button",
+          "props": {
+            "label": "Demonstrar notificação",
+            "action": "notificar"
+          }
+        }
+      ],
+      "title": "Conquistas de exemplo"
+    },
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "components": [
+        {
+          "id": "explicar",
+          "kind": "text",
+          "props": {
+            "text": "Dados de demonstração. Os jogos não enviam conquistas a este exemplo."
+          }
+        },
+        {
+          "id": "buscar",
+          "kind": "textbox",
+          "props": {
+            "label": "Filtrar objetivos",
+            "placeholder": "Nome, descrição ou situação",
+            "state": "busca"
+          }
+        },
+        {
+          "id": "lista",
+          "kind": "repeat",
+          "props": {
+            "items": {
+              "bind": "collections.conquistas"
+            },
+            "filter": {
+              "bind": "state.busca",
+              "fallback": ""
+            },
+            "sort": "nome",
+            "direction": "asc"
+          },
+          "children": [
+            {
+              "id": "cartao",
+              "kind": "card",
+              "props": {
+                "title": {
+                  "bind": "item.nome",
+                  "fallback": "Objetivo"
+                }
+              },
+              "children": [
+                {
+                  "id": "imagem",
+                  "kind": "image",
+                  "props": {
+                    "asset": "distintivo",
+                    "alt": "Distintivo ilustrativo"
+                  }
+                },
+                {
+                  "id": "descricao",
+                  "kind": "text",
+                  "props": {
+                    "text": {
+                      "bind": "item.descricao",
+                      "fallback": ""
+                    }
+                  }
+                },
+                {
+                  "id": "estado",
+                  "kind": "badge",
+                  "props": {
+                    "text": {
+                      "bind": "item.estado",
+                      "fallback": ""
+                    },
+                    "tone": "accent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "title": "Conquistas de exemplo"
+    }
+  ]
+}

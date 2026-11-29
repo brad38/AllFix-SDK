@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "baixar",
+      "title": "Baixar tradução",
+      "steps": [
+        {
+          "kind": "file.download",
+          "source": "https://raw.githubusercontent.com/brad38/AllFix-SDK/dc2da096a4525a913846c7c4f00efeb39b49c538/examples/traducoes-avancadas/payload/traducao.txt",
+          "path": "payload/traducao.txt",
+          "sha256": "13cb8635f573c1cc9f9e613281c49ebe185fdeff9b527e0b207718c7e0411f3e"
+        }
+      ]
+    },
+    {
+      "id": "conferir",
+      "title": "Conferir arquivo de destino",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "game.files",
+          "operation": "stat",
+          "version": "1.0.0",
+          "arguments": {
+            "path": "localizacao-teste.txt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aplicar",
+      "title": "Aplicar tradução",
+      "steps": [
+        {
+          "kind": "file.apply",
+          "source": "payload/traducao.txt",
+          "path": "localizacao-teste.txt",
+          "sha256": "13cb8635f573c1cc9f9e613281c49ebe185fdeff9b527e0b207718c7e0411f3e"
+        }
+      ]
+    },
+    {
+      "id": "restaurar",
+      "title": "Restaurar arquivo original",
+      "steps": [
+        {
+          "kind": "file.restore",
+          "path": "localizacao-teste.txt"
+        }
+      ]
+    }
+  ]
+}

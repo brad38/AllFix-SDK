@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.sons.avancados.info",
+      "match": {},
+      "result": {
+        "label": "SFX · demonstração"
+      }
+    }
+  ]
+}

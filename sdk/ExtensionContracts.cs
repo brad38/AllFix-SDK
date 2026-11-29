@@ -9,6 +9,8 @@ public sealed record ExtensionDocument(int SchemaVersion, ExtensionPage[] Pages,
     public ExtensionSubscription[] Subscriptions { get; init; } = [];
     public ExtensionSetting[] Settings { get; init; } = [];
     public ExtensionCapability[] Provides { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? EventTopics { get; init; }
 }
 
 public sealed record ExtensionPage(string Id, string Title, ExtensionCard[] Cards, string Placement = "sidebar");
@@ -30,6 +32,8 @@ public sealed record ExtensionSubscription(string Event, string Action)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? EnabledSetting { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? Filter { get; init; }
 }
 
 public sealed record ExtensionStep(string Kind)
@@ -54,4 +58,10 @@ public sealed record ExtensionStep(string Kind)
     public string? Source { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Sha256 { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Service { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Operation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? Arguments { get; init; }
 }

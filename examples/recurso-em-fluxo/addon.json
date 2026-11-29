@@ -1,0 +1,19 @@
+{
+  "manifest_version": 1,
+  "id": "exemplos.recurso-em-fluxo",
+  "name": "Recurso em fluxo",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplos.recurso-em-fluxo.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "addon.files.write",
+    "addon.files.read"
+  ],
+  "min_sdk_version": "1.8.0",
+  "extension": "extension.json",
+  "ui": "ui.json"
+}

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 1,
+  "id": "exemplos.calculo",
+  "name": "Calculadora de exemplo",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplos.calculo.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "runtime.program",
+    "addon.data.read",
+    "addon.data.write"
+  ],
+  "min_sdk_version": "1.8.0",
+  "extension": "extension.json",
+  "ui": "ui.json",
+  "program": "program.json"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "instructions": [
+    {
+      "op": "input",
+      "path": [
+        "score"
+      ]
+    },
+    {
+      "op": "dup"
+    },
+    {
+      "op": "emit",
+      "key": "score"
+    },
+    {
+      "op": "push",
+      "value": 50
+    },
+    {
+      "op": "gte"
+    },
+    {
+      "op": "emit",
+      "key": "unlocked"
+    },
+    {
+      "op": "halt"
+    }
+  ]
+}

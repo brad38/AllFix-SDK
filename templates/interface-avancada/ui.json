@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "state": {
+    "mostrar": false
+  },
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Painel avançado",
+      "components": [
+        {
+          "id": "boas-vindas",
+          "kind": "heading",
+          "props": {
+            "text": "Painel avançado"
+          }
+        },
+        {
+          "id": "detalhes",
+          "kind": "switch",
+          "props": {
+            "label": "Mostrar detalhes",
+            "state": "mostrar"
+          }
+        },
+        {
+          "id": "dica",
+          "kind": "text",
+          "props": {
+            "text": "Esta região reage ao controle acima."
+          },
+          "when": {
+            "path": "state.mostrar",
+            "op": "truthy"
+          }
+        },
+        {
+          "id": "saudar",
+          "kind": "button",
+          "props": {
+            "label": "Saudar",
+            "action": "hello"
+          }
+        }
+      ]
+    },
+    {
+      "id": "atalho",
+      "point": "app.header.actions",
+      "components": [
+        {
+          "id": "abrir",
+          "kind": "button",
+          "props": {
+            "label": "Abrir painel",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "situacao",
+      "point": "app.footer.status",
+      "components": [
+        {
+          "id": "pronto",
+          "kind": "status",
+          "props": {
+            "text": "Painel ativo",
+            "tone": "accent"
+          }
+        }
+      ]
+    }
+  ]
+}

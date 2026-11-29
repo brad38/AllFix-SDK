@@ -1,0 +1,3935 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "All-Fix Interface Declarativa — ui.json v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "contributions": {
+      "type": "array",
+      "maxItems": 24,
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/contribution"
+      }
+    },
+    "state": {
+      "type": "object",
+      "maxProperties": 24,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/scalar"
+      }
+    },
+    "collections": {
+      "type": "object",
+      "maxProperties": 12,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/collection"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 12,
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accent": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "panel": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^#[a-fA-F0-9]{6}$"
+            },
+            "radius": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 24
+            },
+            "density": {
+              "enum": [
+                "compact",
+                "comfortable"
+              ]
+            }
+          },
+          "required": [],
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "tokens"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "contributions"
+  ],
+  "$defs": {
+    "key": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$",
+      "not": {
+        "enum": [
+          "constructor",
+          "prototype"
+        ]
+      }
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "number": {
+      "type": "number"
+    },
+    "boolean": {
+      "type": "boolean"
+    },
+    "scalar": {
+      "type": [
+        "null",
+        "boolean",
+        "number",
+        "string"
+      ],
+      "maxLength": 500
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bind": {
+          "type": "string",
+          "pattern": "^(settings|state|collections|context|metadata|result|progress|event|item)(\\.[A-Za-z][A-Za-z0-9_-]{0,99}){1,4}$"
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "fallback": {
+          "$ref": "#/$defs/scalar"
+        }
+      },
+      "required": [
+        "bind"
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_()+ /.-]+\\.png$",
+          "maxLength": 240
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "sha256"
+      ]
+    },
+    "conditionExpr": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(settings|state|collections|context|metadata|result|progress|event|item)(\\.[A-Za-z][A-Za-z0-9_-]{0,99}){1,4}$"
+        },
+        "op": {
+          "$ref": "#/$defs/condition"
+        },
+        "value": {
+          "$ref": "#/$defs/scalar"
+        }
+      },
+      "required": [
+        "path",
+        "op"
+      ],
+      "if": {
+        "properties": {
+          "op": {
+            "enum": [
+              "truthy",
+              "falsy"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "value"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "value"
+        ]
+      }
+    },
+    "order": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "choices": {
+      "type": "array",
+      "maxItems": 24,
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "uniqueItems": true
+    },
+    "columns": {
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/$defs/key"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ]
+      }
+    },
+    "collection": {
+      "type": "array",
+      "maxItems": 128,
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "item": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scalar"
+        },
+        {
+          "$ref": "#/$defs/itemRecord"
+        }
+      ]
+    },
+    "itemRecord": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/scalar"
+          },
+          {
+            "$ref": "#/$defs/itemLeaf"
+          }
+        ]
+      }
+    },
+    "itemLeaf": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/key"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/scalar"
+      }
+    },
+    "icon": {
+      "enum": [
+        "info",
+        "star",
+        "folder",
+        "search",
+        "check",
+        "download",
+        "sound",
+        "settings",
+        "game",
+        "grid",
+        "globe",
+        "image",
+        "heart",
+        "filter",
+        "chevron"
+      ]
+    },
+    "tone": {
+      "enum": [
+        "neutral",
+        "accent",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    "variant": {
+      "enum": [
+        "neutral",
+        "primary",
+        "quiet"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "asc",
+        "desc"
+      ]
+    },
+    "format": {
+      "enum": [
+        "text",
+        "number",
+        "percent",
+        "count",
+        "date"
+      ]
+    },
+    "condition": {
+      "enum": [
+        "eq",
+        "ne",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "truthy",
+        "falsy"
+      ]
+    },
+    "node.text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "text"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.heading": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "heading"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "level": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.icon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "icon"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "icon": {
+              "$ref": "#/$defs/icon"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "icon"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "image"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "$ref": "#/$defs/key"
+            },
+            "alt": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "asset",
+            "alt"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.button": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "button"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "icon": {
+              "$ref": "#/$defs/icon"
+            },
+            "action": {
+              "$ref": "#/$defs/key"
+            },
+            "target": {
+              "$ref": "#/$defs/key"
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "value": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/scalar"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "disabled": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/boolean"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "variant": {
+              "$ref": "#/$defs/variant"
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.badge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "badge"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.card": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "card"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.container": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "container"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.row": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "row"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.column": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "column"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "grid"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.list": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "list"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "table"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/collection"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "columns": {
+              "$ref": "#/$defs/columns"
+            }
+          },
+          "required": [
+            "items",
+            "columns"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.tabs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "tabs"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node.tab"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "children"
+      ]
+    },
+    "node.tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "tab"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "menu"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/node"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "button",
+                      "submenu",
+                      "divider",
+                      "text"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.submenu": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "submenu"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/node"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "button",
+                      "submenu",
+                      "divider",
+                      "text"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.divider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "divider"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "progress"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "max": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.counter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "counter"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "status"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.textbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "textbox"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "placeholder": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "setting": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.checkbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "checkbox"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "setting": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.select": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "select"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "choices": {
+              "$ref": "#/$defs/choices"
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "setting": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.switch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "switch"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "setting": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.slider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "slider"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/key"
+            },
+            "min": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "max": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "step": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "state"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.tooltip": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "tooltip"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.expandable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "expandable"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "open": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/boolean"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "label"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.modal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "modal"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "title"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.notification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "notification"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props"
+      ]
+    },
+    "node.loading": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "loading"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "empty"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "error"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            }
+          },
+          "required": []
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 0,
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ]
+    },
+    "node.repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "kind": {
+          "const": "repeat"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/collection"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "filter": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text"
+                },
+                {
+                  "$ref": "#/$defs/binding"
+                }
+              ]
+            },
+            "sort": {
+              "$ref": "#/$defs/key"
+            },
+            "direction": {
+              "$ref": "#/$defs/direction"
+            }
+          },
+          "required": [
+            "items"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/conditionExpr"
+        },
+        "children": {
+          "type": "array",
+          "maxItems": 24,
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "props",
+        "children"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "text",
+            "heading",
+            "icon",
+            "image",
+            "button",
+            "badge",
+            "card",
+            "container",
+            "row",
+            "column",
+            "grid",
+            "list",
+            "table",
+            "tabs",
+            "tab",
+            "menu",
+            "submenu",
+            "divider",
+            "progress",
+            "counter",
+            "status",
+            "textbox",
+            "checkbox",
+            "select",
+            "switch",
+            "slider",
+            "tooltip",
+            "expandable",
+            "modal",
+            "notification",
+            "loading",
+            "empty",
+            "error",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.text"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "heading"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.heading"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "icon"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.icon"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "image"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "button"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.button"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "badge"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.badge"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "card"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.card"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "container"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.container"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "row"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.row"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "column"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.column"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "grid"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.grid"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "list"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.list"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.table"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tabs"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.tabs"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tab"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.tab"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "menu"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.menu"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "submenu"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.submenu"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "divider"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.divider"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "progress"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.progress"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "counter"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.counter"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "status"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.status"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "textbox"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.textbox"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "checkbox"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.checkbox"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "select"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.select"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "switch"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.switch"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "slider"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.slider"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tooltip"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.tooltip"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "expandable"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.expandable"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "modal"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.modal"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "notification"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.notification"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "loading"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.loading"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "empty"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.empty"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.error"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/node.repeat"
+          }
+        }
+      ]
+    },
+    "contribution": {
+      "type": "object",
+      "required": [
+        "point"
+      ],
+      "properties": {
+        "point": {
+          "enum": [
+            "app.header.actions",
+            "app.navigation.items",
+            "app.sidebar.sections",
+            "app.footer.status",
+            "library.toolbar.actions",
+            "library.game.card.actions",
+            "library.game.card.badges",
+            "library.game.card.content",
+            "library.game.contextmenu",
+            "library.game.details.sections",
+            "store.toolbar.actions",
+            "store.game.card.actions",
+            "store.game.card.badges",
+            "store.game.details.tabs",
+            "store.game.details.sections",
+            "store.project.actions",
+            "settings.sections"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "app.header.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "app.header.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "app.navigation.items"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "app.navigation.items"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components",
+              "title"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "app.sidebar.sections"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "app.sidebar.sections"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "app.footer.status"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "app.footer.status"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "text",
+                            "tooltip"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.toolbar.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.toolbar.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip",
+                            "menu",
+                            "submenu",
+                            "progress",
+                            "text"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.game.card.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.game.card.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.game.card.badges"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.game.card.badges"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "badge",
+                            "counter",
+                            "status"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.game.card.content"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.game.card.content"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "container",
+                            "row",
+                            "column",
+                            "repeat"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.game.contextmenu"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.game.contextmenu"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip",
+                            "menu",
+                            "submenu",
+                            "progress",
+                            "text"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "library.game.details.sections"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "library.game.details.sections"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.toolbar.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.toolbar.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip",
+                            "menu",
+                            "submenu",
+                            "progress",
+                            "text"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.game.card.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.game.card.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.game.card.badges"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.game.card.badges"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "badge",
+                            "counter",
+                            "status"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.game.details.tabs"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.game.details.tabs"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components",
+              "title"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.game.details.sections"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.game.details.sections"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "store.project.actions"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "store.project.actions"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "button",
+                            "icon",
+                            "badge",
+                            "counter",
+                            "status",
+                            "tooltip",
+                            "menu",
+                            "submenu",
+                            "progress",
+                            "text"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "point": {
+                "const": "settings.sections"
+              }
+            },
+            "required": [
+              "point"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/key"
+              },
+              "point": {
+                "const": "settings.sections"
+              },
+              "order": {
+                "$ref": "#/$defs/order"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 24,
+                "minItems": 1,
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/node"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "enum": [
+                            "card",
+                            "container",
+                            "row",
+                            "column",
+                            "grid",
+                            "list",
+                            "table",
+                            "tabs",
+                            "tab",
+                            "menu",
+                            "expandable",
+                            "heading",
+                            "text",
+                            "progress",
+                            "counter",
+                            "status",
+                            "badge",
+                            "button",
+                            "icon",
+                            "image",
+                            "divider",
+                            "textbox",
+                            "checkbox",
+                            "select",
+                            "switch",
+                            "slider",
+                            "tooltip",
+                            "modal",
+                            "notification",
+                            "loading",
+                            "empty",
+                            "error",
+                            "repeat",
+                            "submenu"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "point",
+              "components"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

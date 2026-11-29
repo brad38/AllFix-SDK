@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "instructions": [
+    {
+      "op": "push",
+      "value": 6
+    },
+    {
+      "op": "push",
+      "value": 7
+    },
+    {
+      "op": "mul"
+    },
+    {
+      "op": "emit",
+      "key": "score"
+    },
+    {
+      "op": "halt"
+    }
+  ]
+}
