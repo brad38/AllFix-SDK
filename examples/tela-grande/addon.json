@@ -1,0 +1,18 @@
+{
+  "manifest_version": 1,
+  "id": "exemplo.tela-grande",
+  "name": "Tela grande",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplo.tela-grande.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "storage.own"
+  ],
+  "min_sdk_version": "1.9.0",
+  "extension": "extension.json",
+  "ui": "ui.json"
+}

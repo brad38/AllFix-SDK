@@ -1,5 +1,10 @@
 # Changelog
 
+## SDK 1.9.0 — prévia
+
+- Páginas de complemento em tela cheia do aplicativo, foco pelas setas e atalhos para botões da página ativa.
+- Contratos, schemas e validação CLI atualizados. Exemplo **Tela grande** demonstra como trocar seções e salvar preferências.
+
 ## SDK 1.8.0
 
 - Execução de programas isolados com orçamento de instruções, tempo e memória delimitada pelos valores do contrato.

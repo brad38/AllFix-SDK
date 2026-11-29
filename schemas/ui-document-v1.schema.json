@@ -356,6 +356,47 @@
         "falsy"
       ]
     },
+    "pageNavigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "presentation": {
+          "enum": [
+            "dialog",
+            "fullscreen"
+          ]
+        },
+        "directional": {
+          "$ref": "#/$defs/boolean"
+        },
+        "shortcuts": {
+          "type": "object",
+          "maxProperties": 12,
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PageUp",
+                  "PageDown",
+                  "Home",
+                  "End"
+                ]
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1,
+                "pattern": "^[a-z0-9]$"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      },
+      "required": []
+    },
     "node.text": {
       "type": "object",
       "additionalProperties": false,
@@ -2766,6 +2807,9 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 120
+              },
+              "navigation": {
+                "$ref": "#/$defs/pageNavigation"
               },
               "components": {
                 "type": "array",

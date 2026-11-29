@@ -29,6 +29,27 @@ Um **button** usa uma destas propriedades:
 
 Uma página em **app.navigation.items** aparece na navegação do All-Fix. Use **tabs**, **menu**, **submenu** e **expandable** para organização interna. Modais e notificações declarados são exibidos quando uma ação do usuário abre o alvo. Ações e caminhos usam as permissões e os serviços do All-Fix.
 
+### Tela grande e teclado
+
+Com `min_sdk_version: "1.9.0"`, adicione a propriedade abaixo à contribuição de `app.navigation.items`. Cada página pode escolher o próprio layout, usando as grades, cartões, estados e controles do SDK. [Exemplo Tela grande](../examples/tela-grande)
+
+```json
+{
+  "navigation": {
+    "presentation": "fullscreen",
+    "directional": true,
+    "shortcuts": { "1": "visao-geral", "2": "controles", "PageDown": "preferencias" }
+  }
+}
+```
+
+- `presentation` aceita `dialog` (padrão) ou `fullscreen` (ocupa a área do aplicativo).
+- `directional: true` move o foco para um controle na direção da seta. Tab e Shift+Tab seguem a ordem dos controles. Enter ou Espaço acionam botões, e Esc fecha a página.
+- `shortcuts` aceita até 12 teclas. Use letras ASCII minúsculas, números, Home, End, PageUp ou PageDown. Cada valor referencia o ID de um botão da própria página, fora de repetições, modais e notificações. O host aciona somente botões visíveis e habilitados. O botão continua disponível por clique.
+- O host lê esses atalhos enquanto a página tem foco. Atalhos com modificadores e eventos de composição são ignorados. Campos editáveis, seletores, menus e abas preservam a navegação própria. O complemento recebe a ação declarada do botão, sem receber texto digitado ou eventos globais.
+
+O template `init --advanced` continua gerando uma página do SDK 1.7.0. Comece pelo exemplo **Tela grande** para reutilizar a navegação do SDK 1.9.0.
+
 ## Estado, contexto e vinculação de dados
 
 **state** declara valores escalares iniciais para interação temporária. **collections** declara listas de valores escalares e registros pequenos. Ambos são privados ao complemento. O contexto de jogo separa valores locais de jogos diferentes. Para salvar preferências entre sessões, declare **settings** em **extension.json** e use **setting** em um controle compatível. **metadata** contém valores privados que uma operação **metadata.set** salvou para o jogo.

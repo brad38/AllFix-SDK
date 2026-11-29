@@ -29,6 +29,19 @@ def view(files, change):
 
 
 class UiAddonTests(unittest.TestCase):
+    def test_fullscreen_page_and_key_bindings(self):
+        files = package("tela-grande")
+        sdk.validate(files, "1.9.0")
+        with self.assertRaises(sdk.ValidationError):
+            sdk.validate(files, "1.8.0")
+        with self.assertRaisesRegex(sdk.ValidationError, "SDK 1.9.0"):
+            sdk.validate(adjust(files, "addon.json", lambda m: m.update(min_sdk_version="1.8.0")), "1.9.0")
+        for changes in ({"shortcuts": {"Escape": "preferencias"}},
+                        {"shortcuts": {"1": "painel-preferencias"}},
+                        {"shortcuts": {"1": "outro-addon"}}, {"directional": "true"}):
+            with self.subTest(changes=changes), self.assertRaises(sdk.ValidationError):
+                sdk.validate(view(files, lambda d: d["contributions"][0]["navigation"].update(changes)), "1.9.0")
+
     def test_init_and_pack_advance_without_altering_legacy_default(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             temp = Path(tmp)

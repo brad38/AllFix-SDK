@@ -1025,8 +1025,16 @@ def ui_document(files: dict[str, bytes], manifest: dict, extension: dict) -> Non
             if children:
                 nodes(children, point, depth + 1, in_repeat or kind == "repeat", kind, modal)
 
+    def page_buttons(components: list[dict]):
+        for component in components:
+            kind = component["kind"]
+            if kind == "button":
+                yield component["id"]
+            if kind not in {"repeat", "modal", "notification"}:
+                yield from page_buttons(component.get("children", []))
+
     for contribution in contributions:
-        fields_only(contribution, {"id", "point", "order", "title", "components"})
+        fields_only(contribution, {"id", "point", "order", "title", "components", "navigation"})
         point_name = contribution.get("point")
         require(isinstance(point_name, str) and point_name in points, f"ponto de extensão desconhecido: {point_name!r}")
         point = points[point_name]
@@ -1042,6 +1050,25 @@ def ui_document(files: dict[str, bytes], manifest: dict, extension: dict) -> Non
         components = records(contribution, "components", limits["children"])
         require(bool(components), "contribuição exige componentes")
         nodes(components, point, 1, modal=contribution["id"])
+        if "navigation" in contribution:
+            navigation = contribution["navigation"]
+            profile = catalog["page_navigation"]
+            minimum = profile["min_sdk_version"]
+            require(point_name == profile["point"] and version(manifest["min_sdk_version"], "min_sdk_version")
+                    >= version(minimum, "SDK"), f"navigation exige {profile['point']} e SDK {minimum}")
+            require(isinstance(navigation, dict), "navigation precisa ser objeto")
+            fields_only(navigation, {"presentation", "directional", "shortcuts"})
+            require("presentation" not in navigation or navigation["presentation"] in profile["presentations"],
+                    "Apresentação de página inválida")
+            require("directional" not in navigation or type(navigation["directional"]) is bool,
+                    "directional precisa ser booleano")
+            shortcuts = navigation.get("shortcuts", {})
+            require(isinstance(shortcuts, dict) and len(shortcuts) <= profile["max_shortcuts"],
+                    "shortcuts inválido ou acima do limite")
+            buttons = set(page_buttons(components))
+            require(all((key in profile["shortcut_keys"] or re.fullmatch(profile["shortcut_character_pattern"], key))
+                        and isinstance(target, str) and target in buttons for key, target in shortcuts.items()),
+                    "Cada atalho exige uma tecla permitida e um botão da própria página")
     graph = {}
     for source, target in links:
         require(target in targets, f"alvo não declarado: {target}")

@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.tela-grande.info",
+      "match": {},
+      "result": {
+        "label": "Tela grande"
+      }
+    }
+  ]
+}

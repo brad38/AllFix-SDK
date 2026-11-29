@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [],
+  "settings": [
+    {
+      "id": "mostrar-teclas",
+      "label": "Mostrar atalhos",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
