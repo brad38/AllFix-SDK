@@ -7,8 +7,12 @@
 | Manifesto e atualização | [addon-manifest-v1](../schemas/addon-manifest-v1.schema.json) |
 | Respostas declarativas | [addon-responses-v1](../schemas/addon-responses-v1.schema.json) |
 | Interface, operações, eventos e dependências | [addon-extension-v1](../schemas/addon-extension-v1.schema.json) |
+| Serviços do SDK 1.8.0 | [service-contract-v1](../schemas/service-contract-v1.json) |
+| Programa da VM do SDK 1.8.0 | [program-v1](../schemas/program-v1.schema.json) |
 
 O manifesto usa versão **1** e API **1.0**. Extensões usam **schema_version** igual a **1**. As listas **pages** e **actions** são obrigatórias e podem estar vazias. Os demais blocos são opcionais.
+
+As etapas **service.invoke**, as permissões de rede e arquivos, os eventos personalizados e a VM têm referências próprias. [Serviços e permissões](SERVICOS.md), [programas](PROGRAMAS.md)
 
 **placement** aceita **sidebar** para o menu da Loja, **game** para a página de um jogo e **library** para Minha Biblioteca. Uma página agrupa cards, e cada card referencia ações por ID. Campos de formulário aceitam **text**, **toggle** e **choice**. No tipo **choice**, informe uma lista de textos distintos em **choices**. O All-Fix usa seus componentes e tema para renderizar o conteúdo declarado.
 
