@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "state": {
+    "area": "overview"
+  },
+  "contributions": [
+    {
+      "id": "tela-grande",
+      "point": "app.navigation.items",
+      "title": "Tela grande",
+      "navigation": {
+        "presentation": "fullscreen",
+        "directional": true,
+        "shortcuts": {
+          "1": "visao-geral",
+          "2": "controles",
+          "3": "preferencias"
+        }
+      },
+      "components": [
+        {
+          "id": "areas",
+          "kind": "grid",
+          "props": {
+            "columns": 3
+          },
+          "children": [
+            {
+              "id": "visao-geral",
+              "kind": "button",
+              "props": {
+                "label": "Visão geral",
+                "icon": "grid",
+                "state": "area",
+                "value": "overview"
+              }
+            },
+            {
+              "id": "controles",
+              "kind": "button",
+              "props": {
+                "label": "Controles",
+                "icon": "info",
+                "state": "area",
+                "value": "controls"
+              }
+            },
+            {
+              "id": "preferencias",
+              "kind": "button",
+              "props": {
+                "label": "Preferências",
+                "icon": "settings",
+                "state": "area",
+                "value": "preferences"
+              }
+            }
+          ]
+        },
+        {
+          "id": "painel-visao-geral",
+          "kind": "card",
+          "props": {
+            "title": "Visão geral"
+          },
+          "children": [
+            {
+              "id": "texto-visao-geral",
+              "kind": "text",
+              "props": {
+                "text": "Use as setas para mover o foco e Enter para confirmar."
+              }
+            }
+          ],
+          "when": {
+            "path": "state.area",
+            "op": "eq",
+            "value": "overview"
+          }
+        },
+        {
+          "id": "painel-controles",
+          "kind": "card",
+          "props": {
+            "title": "Controles"
+          },
+          "children": [
+            {
+              "id": "texto-controles",
+              "kind": "text",
+              "props": {
+                "text": "Esc volta para a tela anterior do All-Fix."
+              }
+            }
+          ],
+          "when": {
+            "path": "state.area",
+            "op": "eq",
+            "value": "controls"
+          }
+        },
+        {
+          "id": "painel-preferencias",
+          "kind": "card",
+          "props": {
+            "title": "Preferências"
+          },
+          "children": [
+            {
+              "id": "mostrar-atalhos",
+              "kind": "switch",
+              "props": {
+                "label": "Mostrar atalhos",
+                "setting": "mostrar-teclas"
+              }
+            }
+          ],
+          "when": {
+            "path": "state.area",
+            "op": "eq",
+            "value": "preferences"
+          }
+        },
+        {
+          "id": "atalhos",
+          "kind": "text",
+          "props": {
+            "text": "1 Visão geral  ·  2 Controles  ·  3 Preferências"
+          },
+          "when": {
+            "path": "settings.mostrar-teclas",
+            "op": "truthy"
+          }
+        }
+      ]
+    }
+  ]
+}

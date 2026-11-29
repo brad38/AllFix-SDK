@@ -1,8 +1,10 @@
-# All-Fix SDK 1.8.0
+# All-Fix SDK
 
 Desenvolva complementos declarativos ou programáveis para o All-Fix. O aplicativo interpreta os contratos JSON e usa os próprios componentes de interface. Um complemento pode incluir páginas, cards, formulários, notificações, configurações, operações autorizadas e comunicação com outros complementos.
 
 O **All-Fix 3.6.0** inclui o **SDK 1.8.0**. O desenvolvimento de complementos usa este repositório e uma instalação do All-Fix para testar o ZIP. A criação, a validação e o empacotamento funcionam com Python 3.11 ou superior.
+
+A **prévia do SDK 1.9.0** acrescenta páginas de tela grande e atalhos focados. Use um Desktop que declare suporte ao SDK 1.9.0 para carregar esses complementos. [Guia de navegação por teclado](docs/INTERFACE-AVANCADA.md#tela-grande-e-teclado)
 
 ## Primeiro complemento
 
@@ -24,6 +26,7 @@ Para atualizar, mantenha o ID, incremente a versão em `addon.json` e empacote u
 | 1.6.0 | Extensões declarativas, ações, preferências, eventos e comunicação por capacidades. |
 | 1.7.0 | Interface declarativa avançada com `ui.json`, componentes, vínculos de dados e temas controlados. Use `init --advanced` e `points` no CLI. |
 | 1.8.0 | VM com `program.json`, dados persistentes, eventos personalizados e serviços autorizados de arquivos, jogos e rede JSON. Use `init --program` e `services` no CLI. |
+| 1.9.0 (prévia) | Páginas em tela cheia do aplicativo, navegação direcional e atalhos para botões da página ativa. |
 
 O All-Fix 3.6.0 também aceita complementos dos contratos anteriores. A VM executa instruções limitadas com entrada e saída JSON. Arquivos e rede passam por serviços com escopo e permissões. Execução de processos arbitrários, acesso direto ao DOM, TCP/UDP direto, P2P e armazenamento de credenciais estão fora do contrato. Integrações com jogos dependem dos dados ou protocolos que cada projeto fornece.
 

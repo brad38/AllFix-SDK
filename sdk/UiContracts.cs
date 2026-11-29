@@ -21,6 +21,18 @@ public sealed record UiContribution(string Id, string Point, UiNode[] Components
     public int Order { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Title { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public UiPageNavigation? Navigation { get; init; }
+}
+
+public sealed record UiPageNavigation
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Presentation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Directional { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, string>? Shortcuts { get; init; }
 }
 
 public sealed record UiNode(string Id, string Kind)

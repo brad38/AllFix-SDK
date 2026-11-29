@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>1.8.0</Version></PropertyGroup>
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>1.9.0</Version></PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="ui-contract-v1.json" LogicalName="AllFix.Addons.UiContract.v1.json" Condition="Exists('ui-contract-v1.json')" />
     <EmbeddedResource Include="../schemas/ui-contract-v1.json" LogicalName="AllFix.Addons.UiContract.v1.json" Condition="!Exists('ui-contract-v1.json')" />

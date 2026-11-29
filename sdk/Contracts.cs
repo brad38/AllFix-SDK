@@ -5,7 +5,7 @@ namespace AllFix.Addons;
 public static class Protocol
 {
     public const string Version = "1.0";
-    public const string SdkVersion = "1.8.0";
+    public const string SdkVersion = "1.9.0";
     public static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,

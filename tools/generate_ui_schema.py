@@ -43,6 +43,7 @@ def discriminate(key, variants):
 
 def generate(catalog):
     limits = catalog["limits"]
+    navigation = catalog["page_navigation"]
     defs = {
         "key": {"type": "string", "maxLength": 100, "pattern": ID, "not": {"enum": ["constructor", "prototype"]}},
         "text": {"type": "string", "maxLength": 500},
@@ -73,6 +74,18 @@ def generate(catalog):
         "itemLeaf": keyed(ref("scalar"), 16),
     }
     defs.update({name: {"enum": variants} for name, variants in catalog["choices"].items()})
+    defs["pageNavigation"] = record({
+        "presentation": {"enum": navigation["presentations"]},
+        "directional": ref("boolean"),
+        "shortcuts": {
+            "type": "object",
+            "maxProperties": navigation["max_shortcuts"],
+            "propertyNames": {"anyOf": [{"enum": navigation["shortcut_keys"]}, {
+                "type": "string", "minLength": 1, "maxLength": 1, "pattern": navigation["shortcut_character_pattern"]
+            }]},
+            "additionalProperties": ref("key"),
+        },
+    })
     for kind, definition in catalog["components"].items():
         props = {}
         for name, expected in definition["properties"].items():
@@ -107,6 +120,7 @@ def generate(catalog):
             record({
                 "id": ref("key"), "point": literal(point), "order": ref("order"),
                 "title": {"type": "string", "minLength": 1, "maxLength": 120},
+                **({"navigation": ref("pageNavigation")} if point == navigation["point"] else {}),
                 "components": array({
                     "allOf": [ref("node"), {"properties": {"kind": {"enum": data["kinds"]}}}]
                 }, limits["children"], 1),
