@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.conquistas-programaveis.info",
+      "match": {},
+      "result": {
+        "label": "Conquistas por placar"
+      }
+    }
+  ]
+}

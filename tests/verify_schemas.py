@@ -23,12 +23,13 @@ def main():
         "responses.json": "addon-responses-v1.schema.json",
         "extension.json": "addon-extension-v1.schema.json",
         "ui.json": "ui-document-v1.schema.json",
+        "program.json": "program-v1.schema.json",
     }
     validated = 0
     for package in package_dirs:
         for file, schema_name in files.items():
             path = package / file
-            if file == "ui.json" and not path.exists():
+            if file in ("ui.json", "program.json") and not path.exists():
                 continue
             try:
                 validators[schema_name].validate(json.loads(path.read_bytes()))

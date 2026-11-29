@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.traducao-remota.info",
+      "match": {},
+      "result": {
+        "label": "Tradução remota de teste"
+      }
+    }
+  ]
+}

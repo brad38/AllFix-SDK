@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.calculo.info",
+      "match": {},
+      "result": {
+        "label": "Calculadora de exemplo"
+      }
+    }
+  ]
+}

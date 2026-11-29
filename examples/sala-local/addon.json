@@ -1,0 +1,24 @@
+{
+  "manifest_version": 1,
+  "id": "exemplos.sala-local",
+  "name": "Sala local de teste",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "exemplos.sala-local.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "network.request",
+    "network.loopback",
+    "addon.data.read",
+    "addon.data.write"
+  ],
+  "min_sdk_version": "1.8.0",
+  "extension": "extension.json",
+  "ui": "ui.json",
+  "service_origins": [
+    "ws://127.0.0.1:8765"
+  ]
+}

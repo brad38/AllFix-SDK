@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.fonte-eventos.info",
+      "match": {},
+      "result": {
+        "label": "Placar de teste"
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Sala local de teste",
+      "components": [
+        {
+          "id": "conectar",
+          "kind": "button",
+          "props": {
+            "label": "Conectar ou reconectar",
+            "action": "conectar"
+          }
+        },
+        {
+          "id": "participantes",
+          "kind": "button",
+          "props": {
+            "label": "Enviar nome e pedir participantes",
+            "action": "participantes"
+          }
+        },
+        {
+          "id": "enviar",
+          "kind": "button",
+          "props": {
+            "label": "Enviar mensagem",
+            "action": "enviar"
+          }
+        },
+        {
+          "id": "receber",
+          "kind": "button",
+          "props": {
+            "label": "Receber próxima mensagem",
+            "action": "receber"
+          }
+        },
+        {
+          "id": "estado",
+          "kind": "button",
+          "props": {
+            "label": "Consultar conexão",
+            "action": "estado"
+          }
+        },
+        {
+          "id": "fechar",
+          "kind": "button",
+          "props": {
+            "label": "Fechar conexão",
+            "action": "fechar"
+          }
+        },
+        {
+          "id": "situacao",
+          "kind": "status",
+          "props": {
+            "text": {
+              "bind": "result.state",
+              "fallback": "Consulte a conexão para verificar o estado."
+            }
+          }
+        },
+        {
+          "id": "participantes-recebidos",
+          "kind": "text",
+          "props": {
+            "text": {
+              "bind": "result.message.players",
+              "fallback": ""
+            }
+          }
+        },
+        {
+          "id": "mensagem-recebida",
+          "kind": "text",
+          "props": {
+            "text": {
+              "bind": "result.message.text",
+              "fallback": ""
+            }
+          }
+        },
+        {
+          "id": "remetente",
+          "kind": "text",
+          "props": {
+            "text": {
+              "bind": "result.message.from",
+              "fallback": ""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

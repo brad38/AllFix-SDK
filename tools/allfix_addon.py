@@ -5,12 +5,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import stat
 import struct
 import sys
 import unicodedata
+import uuid
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
@@ -27,6 +30,8 @@ GETALL_IDS = {"allfix.install.universal", "allfix.install.universal.preview"}
 REF = re.compile(r"[A-Za-z0-9_.-]{1,100}")
 EXTENSION_SDK = "1.6.0"
 ADVANCED_UI_SDK = "1.7.0"
+SERVICE_SDK = "1.8.0"
+SERVICE_CATALOG = Path(__file__).resolve().parents[1] / "schemas" / "service-contract-v1.json"
 MAX_RESOURCE = 1024 * 1024
 GAME_TEXT_TYPES = {".txt", ".lang", ".lng", ".loc", ".po", ".csv"}
 PERMISSIONS = {
@@ -70,6 +75,11 @@ class ValidationError(ValueError):
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise ValidationError(message)
+
+
+@lru_cache(maxsize=1)
+def service_catalog() -> dict:
+    return json.loads(SERVICE_CATALOG.read_bytes())
 
 
 def identifier(value: object) -> bool:
@@ -437,20 +447,196 @@ def step_shape(step: dict, permissions: list[str], settings: dict[str, dict],
                     data.decode("utf-8")
 
 
+SERVICE_DATA_KEY = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}")
+SERVICE_HOST = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+")
+PROGRAM_OPERANDS = {
+    "push": "value", "input": "path", "get": "key", "load": "key", "store": "key",
+    "emit": "key", "jump": "target", "jump_if": "target",
+}
+PROGRAM_NO_OPERANDS = frozenset(
+    "at length dup pop add sub mul div mod eq ne lt lte gt gte and or not concat halt".split()
+)
+
+
+def service_key(value: object) -> bool:
+    return (isinstance(value, str) and bool(SERVICE_DATA_KEY.fullmatch(value))
+            and value not in ("constructor", "prototype", "__proto__"))
+
+
+def service_binding(value: object) -> str | None:
+    if isinstance(value, dict) and set(value) == {"bind"} and isinstance(value["bind"], str):
+        return value["bind"]
+    return None
+
+
+def check_binding(binding: str, fields: set[str]) -> bool:
+    parts = binding.split(".")
+    return (len(binding) <= 240 and len(parts) <= 5 and all(map(service_key, parts[1:]))
+            and (parts[0] in {"result", "event"}
+                 or parts[0] == "fields" and len(parts) == 2 and parts[1] in fields))
+
+
+def service_data(value: object, *, fields: set[str] | None = None, depth: int = 0) -> bool:
+    if depth > 8:
+        return False
+    binding = service_binding(value) if fields is not None else None
+    if binding is not None:
+        return check_binding(binding, fields)
+    if isinstance(value, dict):
+        return len(value) <= 32 and all(
+            service_key(key) and service_data(item, fields=fields, depth=depth + 1)
+            for key, item in value.items())
+    if isinstance(value, list):
+        return len(value) <= 128 and all(service_data(item, fields=fields, depth=depth + 1) for item in value)
+    if isinstance(value, str):
+        return text(value, 16384)
+    if type(value) in {int, float}:
+        try:
+            return math.isfinite(value)
+        except OverflowError:
+            return False
+    return value is None or type(value) is bool
+
+
+def topic(value: object) -> bool:
+    return identifier(value) and value.startswith("custom.")
+
+
+def service_endpoint(value: object, websocket: bool, permissions: list[str]) -> str:
+    require(isinstance(value, str) and 0 < len(value) <= 2048 and value == value.strip()
+            and not any(char in value for char in "?#\\\r\n\t"), "endereço de rede inválido")
+    url = urlsplit(value)
+    scheme = "wss" if websocket else "https"
+    local = "ws" if websocket else "http"
+    host = url.hostname or ""
+    require(url.username is None and url.password is None, "credenciais na URL não são aceitas")
+    if host == "127.0.0.1":
+        require(url.scheme == local and url.port not in (None, 0, 80) and "network.loopback" in permissions,
+                "a conexão local exige network.loopback e porta explícita")
+        return f"{local}://{host}:{url.port}"
+    require(url.scheme == scheme and url.port in (None, 443)
+            and bool(SERVICE_HOST.fullmatch(host)) and not re.fullmatch(r"[0-9.]+", host)
+            and not host.endswith(".localhost"), "use um domínio público HTTPS ou WSS")
+    return f"{scheme}://{host}"
+
+
+def runtime_program(files: dict[str, bytes]) -> None:
+    require("program.json" in files and 0 < len(files["program.json"]) <= 65536,
+            "program.json ausente ou acima de 64 KiB")
+    program = read_document(files, "program.json")
+    require(set(program) == {"schema_version", "instructions"}
+            and type(program["schema_version"]) is int and program["schema_version"] == 1,
+            "program.json: contrato de programa inválido")
+    instructions = records(program, "instructions", 512)
+    require(instructions and any(item.get("op") == "halt" for item in instructions),
+            "o programa precisa de instruções e de halt")
+    for instruction in instructions:
+        op = instruction.get("op")
+        require(isinstance(op, str) and (op in PROGRAM_OPERANDS or op in PROGRAM_NO_OPERANDS),
+                f"instrução de programa indisponível: {op!r}")
+        operand = PROGRAM_OPERANDS.get(op)
+        if operand is None:
+            require(set(instruction) == {"op"}, f"{op}: instrução sem operandos")
+            continue
+        require(set(instruction) == {"op", operand}, f"{op}: esperado {operand}")
+        value = instruction[operand]
+        valid = {
+            "value": value is None or type(value) is bool
+            or type(value) is int and -(2 ** 63) <= value < 2 ** 63 or text(value, 512),
+            "path": isinstance(value, list) and len(value) <= 8 and all(map(service_key, value)),
+            "key": service_key(value),
+            "target": type(value) is int and 0 <= value < len(instructions),
+        }
+        require(valid[operand], f"{op}: operando fora dos limites do programa")
+
+
+def service_manifest(files: dict[str, bytes], manifest: dict) -> None:
+    permissions = manifest["permissions"]
+    if not (set(permissions).intersection(service_catalog()["revocable_permissions"])
+            or "service_origins" in manifest or "program" in manifest):
+        return
+    require(manifest["extension"] == "extension.json"
+            and version(manifest.get("min_sdk_version"), "min_sdk_version") >= (1, 8, 0),
+            f"os serviços exigem SDK {SERVICE_SDK} e uma extensão declarada")
+    if "runtime.program" in permissions or "program" in manifest:
+        require(manifest.get("program") == "program.json" and "runtime.program" in permissions,
+                "program.json e runtime.program devem ser declarados juntos")
+        runtime_program(files)
+    if "service_origins" in manifest:
+        origins = manifest["service_origins"]
+        require("network.request" in permissions and isinstance(origins, list) and 0 < len(origins) <= 8
+                and all(isinstance(item, str) for item in origins) and len(set(origins)) == len(origins),
+                "declare até oito origens de rede únicas e a permissão network.request")
+        for origin in origins:
+            canonical = service_endpoint(origin, origin.startswith(("ws://", "wss://")), permissions)
+            require(origin == canonical, "declare somente a origem normalizada, sem caminho")
+
+
+def service_shape(step: dict, manifest: dict, topics: list[str], fields: set[str]) -> dict:
+    require(version(manifest.get("min_sdk_version"), "min_sdk_version") >= (1, 8, 0),
+            f"os serviços exigem SDK {SERVICE_SDK}")
+    fields_only(step, {"kind", "service", "operation", "version", "arguments"})
+    name = step.get("service")
+    operation = step.get("operation")
+    contract = service_catalog()["services"].get(name) if isinstance(name, str) else None
+    require(contract is not None and isinstance(operation, str) and operation in contract["operations"]
+            and step.get("version") == contract["version"], "serviço, operação ou versão desconhecida")
+    specification = contract["operations"][operation]
+    permissions = manifest["permissions"]
+    for permission in specification["permissions"]:
+        require(permission in permissions, f"{name}/{operation} exige {permission}")
+    arguments = step.get("arguments", {})
+    require(isinstance(arguments, dict) and len(json.dumps(arguments, ensure_ascii=False).encode("utf-8")) <= 32768
+            and set(specification["required"]) <= set(arguments) <= set(specification["arguments"]),
+            "os argumentos não correspondem ao contrato do serviço ou excedem 32 KiB")
+    for key, value in arguments.items():
+        kind = specification["arguments"][key]
+        binding = service_binding(value) if kind in {"payload", "object", "session"} else None
+        if binding is not None:
+            require(check_binding(binding, fields), f"{key}: origem de dados vinculada inválida")
+        elif kind == "path":
+            require(isinstance(value, str), f"{key}: caminho relativo obrigatório")
+            safe_path(value)
+        elif kind in {"https", "websocket"}:
+            origin = service_endpoint(value, kind == "websocket", permissions)
+            require(origin in manifest.get("service_origins", []), "origem não autorizada no manifesto")
+        elif kind == "session":
+            require(isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value)
+                    and uuid.UUID(value).int != 0, "identificador de sessão inválido")
+        else:
+            predicates = {
+                "id": lambda: identifier(value),
+                "topic": lambda: value in topics,
+                "sha256": lambda: isinstance(value, str) and re.fullmatch(r"[0-9a-fA-F]{64}", value),
+                "scope": lambda: value == "addon" or value == "game" and "library.read" in permissions,
+                "method": lambda: value in ("GET", "POST", "PUT", "PATCH", "DELETE"),
+                "seconds": lambda: type(value) is int and 1 <= value <= 20,
+                "object": lambda: isinstance(value, dict) and service_data(value, fields=fields),
+                "payload": lambda: service_data(value, fields=fields),
+            }
+            require(kind in predicates and predicates[kind](), f"{key}: valor incompatível com o serviço")
+    require(arguments.get("method") != "GET" or "body" not in arguments, "GET não aceita corpo")
+    return specification
+
+
 def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dict]) -> None:
     require(manifest["manifest_version"] == 1, "versão do manifesto não suportada")
     permissions = manifest["permissions"]
     if manifest.get("extension") is None:
         require(permissions == [], "permissions exige uma extensão declarada")
         require("ui" not in manifest, "ui exige extension.json")
+        require("program" not in manifest and "service_origins" not in manifest,
+                "program e service_origins exigem extension.json")
         return
     require(manifest["extension"] == "extension.json", "extension deve apontar para extension.json")
     require(version(manifest.get("min_sdk_version"), "min_sdk_version") >= (1, 6, 0),
             f"extension exige SDK {EXTENSION_SDK} ou mais recente")
-    require(all(isinstance(value, str) and value in PERMISSIONS for value in permissions)
+    known_permissions = PERMISSIONS.union(service_catalog()["revocable_permissions"])
+    require(len(permissions) <= 20 and all(isinstance(value, str) and value in known_permissions for value in permissions)
             and len(set(permissions)) == len(permissions), "permissão desconhecida ou duplicada")
+    service_manifest(files, manifest)
     extension = read_document(files, "extension.json")
-    fields_only(extension, {"schema_version", "pages", "actions", "settings", "subscriptions", "dependencies", "provides"})
+    fields_only(extension, {"schema_version", "pages", "actions", "settings", "subscriptions", "dependencies", "provides", "event_topics"})
     require(type(extension.get("schema_version")) is int and extension["schema_version"] == 1,
             "schema_version de extension.json deve ser 1")
     require("pages" in extension and "actions" in extension, "extension.json exige pages e actions")
@@ -460,6 +646,13 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
     subscriptions = records(extension, "subscriptions", 24)
     dependencies = records(extension, "dependencies", 24)
     provided = records(extension, "provides", 24)
+    topics = extension.get("event_topics", [])
+    needs_service_sdk = version(manifest["min_sdk_version"], "min_sdk_version") >= (1, 8, 0)
+    if "event_topics" in extension:
+        prefix = f"custom.{manifest['id']}."
+        require(needs_service_sdk and "events.publish" in permissions and isinstance(topics, list)
+                and 0 < len(topics) <= 12 and all(topic(item) and item.startswith(prefix) for item in topics)
+                and len(set(topics)) == len(topics), "declare tópicos próprios com SDK 1.8.0 e events.publish")
     named_records(pages, "pages")
     action_ids = named_records(actions, "actions")
     named_records(settings, "settings")
@@ -489,6 +682,7 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
         version(item.get("version"), "versão da capacidade")
     for setting in settings:
         field_type(setting, setting=True)
+    requires_interaction = set()
     for action in actions:
         fields_only(action, {"id", "title", "fields", "steps"})
         require(label(action.get("title"), 120), "ação exige title")
@@ -499,6 +693,13 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
         steps = records(action, "steps", 16)
         require(bool(steps), "ação exige ao menos uma operação")
         for step in steps:
+            if step.get("kind") == "service.invoke":
+                contract = service_shape(step, manifest, topics, {field["id"] for field in fields})
+                if contract["interactive"]:
+                    requires_interaction.add(action["id"])
+                continue
+            if isinstance(step.get("kind"), str) and step["kind"] in INTERACTIVE_STEPS:
+                requires_interaction.add(action["id"])
             step_shape(step, permissions, {setting["id"]: setting for setting in settings}, dependencies,
                        {field["id"]: field for field in fields}, files)
     for page in pages:
@@ -518,22 +719,31 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
                     and all(isinstance(item, str) and item in action_ids for item in links)
                     and len(set(links)) == len(links), "card com ações ausentes ou duplicadas")
     events = set()
+    service_events = service_catalog()["events"]
     for subscription in subscriptions:
-        fields_only(subscription, {"event", "action", "enabled_setting"})
+        fields_only(subscription, {"event", "action", "enabled_setting", "filter"})
         event = subscription.get("event")
         action = subscription.get("action")
-        require(isinstance(event, str) and event in EVENTS and isinstance(action, str) and action in action_ids,
+        require(isinstance(event, str) and (event in EVENTS or event in service_events
+                or topic(event) and needs_service_sdk and "addons.invoke" in permissions)
+                and isinstance(action, str) and action in action_ids,
                 "inscrição em evento com nome ou ação inválida")
         require(event not in UI_EVENTS or version(manifest["min_sdk_version"], "min_sdk_version") >= (1, 7, 0),
                 f"eventos de interface exigem SDK {ADVANCED_UI_SDK} ou mais recente")
+        require(event not in service_events or needs_service_sdk and service_events[event] in permissions,
+                "eventos de serviços exigem SDK 1.8.0 e permissão para o serviço")
         require((event, action) not in events, "inscrição em evento duplicada")
         events.add((event, action))
         enabled_setting = subscription.get("enabled_setting")
         require(enabled_setting is None or any(item["id"] == enabled_setting and item["type"] == "toggle" for item in settings),
                 "enabled_setting exige o ID de uma configuração do tipo toggle")
         target = next(item for item in actions if item["id"] == action)
-        require(not target.get("fields") and not any(step["kind"] in INTERACTIVE_STEPS for step in target["steps"]),
+        require(not target.get("fields") and action not in requires_interaction,
                 "evento exige ação sem campos nem operações interativas")
+        if "filter" in subscription:
+            filters = subscription["filter"]
+            require(needs_service_sdk and isinstance(filters, dict) and service_data(filters),
+                    "filter exige um objeto JSON e SDK 1.8.0")
 
 
 UI_CATALOG = Path(__file__).resolve().parents[1] / "schemas" / "ui-contract-v1.json"
@@ -933,7 +1143,9 @@ def write_json(path: Path, value: object) -> None:
         output.write("\n")
 
 
-def initialize(folder: Path, addon_id: str, name: str, advanced: bool = False, theme: bool = False) -> None:
+def initialize(folder: Path, addon_id: str, name: str, advanced: bool = False, theme: bool = False,
+               program: bool = False) -> None:
+    advanced = advanced or program
     require(identifier(addon_id) and not addon_id.startswith("allfix."), "use um ID exclusivo fora do namespace allfix.*")
     require(text(name, 100) and bool(name.strip()), "informe um nome entre 1 e 100 caracteres")
     capability = f"{addon_id}.info"
@@ -956,18 +1168,44 @@ def initialize(folder: Path, addon_id: str, name: str, advanced: bool = False, t
         manifest.update(ui="ui.json", min_sdk_version=ADVANCED_UI_SDK)
     if theme:
         manifest["permissions"].append("ui.theme")
+    if program:
+        manifest.update(program="program.json", min_sdk_version=SERVICE_SDK)
+        manifest["permissions"].extend(("runtime.program", "addon.data.read", "addon.data.write"))
+        write_json(folder / "program.json", {
+            "schema_version": 1,
+            "instructions": [
+                {"op": "push", "value": 6},
+                {"op": "push", "value": 7},
+                {"op": "mul"},
+                {"op": "emit", "key": "score"},
+                {"op": "halt"},
+            ],
+        })
     write_json(folder / "addon.json", manifest)
     write_json(folder / "responses.json", {
         "responses": [{"capability": capability, "match": {}, "result": {"label": name}}],
     })
+    actions = [{"id": "hello", "title": "Saudar", "steps": [
+        {"kind": "notify", "text": "Olá! Seu complemento foi carregado."},
+    ]}]
+    if program:
+        actions = [
+            {"id": "hello", "title": "Calcular e salvar", "steps": [
+                {"kind": "service.invoke", "service": "runtime.program", "version": "1.0.0", "operation": "evaluate"},
+                {"kind": "service.invoke", "service": "addon.data", "version": "1.0.0", "operation": "set",
+                 "arguments": {"key": "calculo", "value": {"bind": "result"}}},
+            ]},
+            {"id": "load", "title": "Ler o cálculo salvo", "steps": [
+                {"kind": "service.invoke", "service": "addon.data", "version": "1.0.0", "operation": "get",
+                 "arguments": {"key": "calculo"}},
+            ]},
+        ]
     write_json(folder / "extension.json", {
         "schema_version": 1,
         "pages": [] if advanced else [{"id": "intro", "title": name, "cards": [
             {"id": "welcome", "title": "Bem-vindo", "text": "Primeira contribuição do seu addon.", "actions": ["hello"]},
         ]}],
-        "actions": [{"id": "hello", "title": "Saudar", "steps": [
-            {"kind": "notify", "text": "Olá! Seu complemento foi carregado."},
-        ]}],
+        "actions": actions,
     })
     if advanced:
         document = {
@@ -992,6 +1230,15 @@ def initialize(folder: Path, addon_id: str, name: str, advanced: bool = False, t
         }
         if theme:
             document["theme"] = {"tokens": {"accent": "#8B67D6", "panel": "#282036", "radius": 14}}
+        if program:
+            document["contributions"][0]["components"] = [
+                {"id": "boas-vindas", "kind": "heading", "props": {"text": name}},
+                {"id": "calcular", "kind": "button", "props": {"label": "Calcular e salvar", "action": "hello"}},
+                {"id": "ler", "kind": "button", "props": {"label": "Ler cálculo salvo", "action": "load"}},
+                {"id": "resultado", "kind": "counter",
+                 "props": {"value": {"bind": "result.value.score", "fallback": 0}, "label": "Resultado"}},
+            ]
+            del document["state"]
         write_json(folder / "ui.json", document)
 
 
@@ -1034,7 +1281,9 @@ def main(argv: list[str] | None = None) -> int:
     init.add_argument("--name", required=True)
     init.add_argument("--advanced", action="store_true", help="cria ui.json e declara SDK 1.7.0")
     init.add_argument("--theme", action="store_true", help="inclui uma paleta de exemplo no projeto avançado")
+    init.add_argument("--program", action="store_true", help="cria um programa isolado com interface SDK 1.8.0")
     commands.add_parser("points", help="mostra o catálogo de interface em JSON")
+    commands.add_parser("services", help="mostra o catálogo de operações e permissões em JSON")
     for operation in ("validate", "build", "pack", "inspect", "test"):
         parser = commands.add_parser(operation)
         parser.add_argument("path", type=Path)
@@ -1046,10 +1295,12 @@ def main(argv: list[str] | None = None) -> int:
     arguments = cli.parse_args(argv)
     try:
         if arguments.command == "init":
-            initialize(arguments.path, arguments.id, arguments.name, arguments.advanced, arguments.theme)
+            initialize(arguments.path, arguments.id, arguments.name, arguments.advanced, arguments.theme, arguments.program)
             print(f"Criado {arguments.path}")
         elif arguments.command == "points":
             print(json.dumps(ui_catalog(), ensure_ascii=False, indent=2))
+        elif arguments.command == "services":
+            print(json.dumps(service_catalog(), ensure_ascii=False, indent=2))
         elif arguments.command in {"build", "pack"}:
             digest = write_package(arguments.path, arguments.out, arguments.sdk)
             print(f"{digest}  {arguments.out}")

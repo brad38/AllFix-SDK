@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "title": "Placar de teste",
+      "components": [
+        {
+          "id": "publicar",
+          "kind": "button",
+          "props": {
+            "label": "Publicar placar de teste",
+            "action": "publicar"
+          }
+        }
+      ]
+    }
+  ]
+}

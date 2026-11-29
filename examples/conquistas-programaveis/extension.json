@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "registrar-evento",
+      "title": "Avaliar placar do complemento",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "runtime.program",
+          "version": "1.0.0",
+          "operation": "evaluate",
+          "arguments": {
+            "input": {
+              "score": {
+                "bind": "event.payload.score"
+              }
+            }
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "set",
+          "arguments": {
+            "key": "placar",
+            "value": {
+              "bind": "result"
+            },
+            "scope": "addon"
+          }
+        },
+        {
+          "kind": "notify",
+          "text": "Placar atualizado pelo evento de demonstração."
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "title": "Consultar placar de teste",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "network.json",
+          "version": "1.0.0",
+          "operation": "request",
+          "arguments": {
+            "url": "http://127.0.0.1:8765/score",
+            "method": "GET"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "runtime.program",
+          "version": "1.0.0",
+          "operation": "evaluate",
+          "arguments": {
+            "input": {
+              "score": {
+                "bind": "result.body.score"
+              }
+            }
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "set",
+          "arguments": {
+            "key": "placar",
+            "value": {
+              "bind": "result"
+            },
+            "scope": "addon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ler",
+      "title": "Ler placar persistido",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "placar",
+            "scope": "addon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arquivo",
+      "title": "Ler placar do jogo",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "game.files",
+          "version": "1.0.0",
+          "operation": "read_json",
+          "arguments": {
+            "path": "placar-allfix-teste.json"
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "runtime.program",
+          "version": "1.0.0",
+          "operation": "evaluate",
+          "arguments": {
+            "input": {
+              "score": {
+                "bind": "result.data.score"
+              }
+            }
+          }
+        },
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "set",
+          "arguments": {
+            "key": "placar",
+            "value": {
+              "bind": "result"
+            },
+            "scope": "game"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ler-jogo",
+      "title": "Ler placar salvo para este jogo",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "placar",
+            "scope": "game"
+          }
+        }
+      ]
+    }
+  ],
+  "subscriptions": [
+    {
+      "event": "custom.exemplos.fonte-eventos.placar",
+      "action": "registrar-evento",
+      "filter": {
+        "categoria": "treino"
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Programa All-Fix v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "instructions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "instructions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "contains": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "const": "halt"
+          }
+        }
+      },
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "at",
+                  "length",
+                  "dup",
+                  "pop",
+                  "add",
+                  "sub",
+                  "mul",
+                  "div",
+                  "mod",
+                  "eq",
+                  "ne",
+                  "lt",
+                  "lte",
+                  "gt",
+                  "gte",
+                  "and",
+                  "or",
+                  "not",
+                  "concat",
+                  "halt"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "push"
+                ]
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "type": [
+                      "null",
+                      "boolean"
+                    ]
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9223372036854775808,
+                    "maximum": 9223372036854775807
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 512
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "input"
+                ]
+              },
+              "path": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                  "not": {
+                    "enum": [
+                      "constructor",
+                      "prototype",
+                      "__proto__"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "key"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "get",
+                  "load",
+                  "store",
+                  "emit"
+                ]
+              },
+              "key": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$",
+                "not": {
+                  "enum": [
+                    "constructor",
+                    "prototype",
+                    "__proto__"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "target"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "jump",
+                  "jump_if"
+                ]
+              },
+              "target": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 511
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

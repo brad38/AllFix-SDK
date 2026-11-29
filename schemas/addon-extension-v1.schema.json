@@ -47,6 +47,17 @@
       "items": {
         "$ref": "#/$defs/provided"
       }
+    },
+    "event_topics": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 100,
+        "pattern": "^custom\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$"
+      }
     }
   },
   "required": [
@@ -533,6 +544,45 @@
             "source"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "service",
+            "operation",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "const": "service.invoke"
+            },
+            "version": {
+              "const": "1.0.0"
+            },
+            "service": {
+              "enum": [
+                "addon.data",
+                "addon.files",
+                "events.custom",
+                "game.files",
+                "game.process",
+                "host.services",
+                "network.json",
+                "network.session",
+                "runtime.program"
+              ]
+            },
+            "operation": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "arguments": {
+              "type": "object",
+              "maxProperties": 3
+            }
+          }
         }
       ]
     },
@@ -632,28 +682,39 @@
       "type": "object",
       "properties": {
         "event": {
-          "enum": [
-            "addon.disabled",
-            "addon.enabled",
-            "app.started",
-            "app.stopping",
-            "download.completed",
-            "download.started",
-            "game.added",
-            "game.removed",
-            "game.started",
-            "game.stopped",
-            "installation.completed",
-            "installation.started",
-            "settings.changed",
-            "ui.action.completed",
-            "ui.context.changed",
-            "ui.form.submitted",
-            "ui.game.selected",
-            "ui.page.closed",
-            "ui.page.opened",
-            "ui.project.selected",
-            "ui.theme.changed"
+          "anyOf": [
+            {
+              "enum": [
+                "addon.disabled",
+                "addon.enabled",
+                "app.started",
+                "app.stopping",
+                "download.completed",
+                "download.started",
+                "game.added",
+                "game.removed",
+                "game.started",
+                "game.stopped",
+                "installation.completed",
+                "installation.started",
+                "settings.changed",
+                "ui.action.completed",
+                "ui.context.changed",
+                "ui.form.submitted",
+                "ui.game.selected",
+                "ui.page.closed",
+                "ui.page.opened",
+                "ui.project.selected",
+                "ui.theme.changed",
+                "file.changed",
+                "network.message"
+              ]
+            },
+            {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^custom\\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$"
+            }
           ]
         },
         "action": {
@@ -661,6 +722,10 @@
         },
         "enabled_setting": {
           "$ref": "#/$defs/id"
+        },
+        "filter": {
+          "type": "object",
+          "maxProperties": 32
         }
       },
       "required": [

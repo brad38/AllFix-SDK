@@ -1,6 +1,6 @@
 # All-Fix SDK
 
-Desenvolva complementos declarativos para o All-Fix. O aplicativo interpreta os contratos JSON e usa os próprios componentes de interface. Um complemento pode incluir páginas, cards, formulários, notificações, configurações, operações autorizadas e comunicação com outros complementos.
+Desenvolva complementos declarativos ou programáveis para o All-Fix. O aplicativo interpreta os contratos JSON e usa os próprios componentes de interface. Um complemento pode incluir páginas, cards, formulários, notificações, configurações, operações autorizadas e comunicação com outros complementos.
 
 ## Primeiro complemento
 
@@ -15,6 +15,10 @@ Abra **Loja de jogos → Complementos** no All-Fix. Carregue o ZIP local, revise
 
 Com um Desktop compatível com o SDK 1.7.0, acrescente `--advanced` ao comando `init` para criar um `ui.json`. Use `python tools/allfix_addon.py points` para consultar o registro da interface.
 
+Com SDK 1.8.0, `init --program` também cria um `program.json` e demonstra cálculo e persistência. Use `python tools/allfix_addon.py services` para consultar as operações e permissões disponíveis.
+
+- [Programas, instruções e limites da VM](docs/PROGRAMAS.md)
+- [Serviços, eventos e permissões](docs/SERVICOS.md)
 - [Pontos de extensão, componentes e propriedades](docs/MATRIZ-INTERFACE.md)
 - [Bindings, eventos, temas e exemplos avançados](docs/INTERFACE-AVANCADA.md)
 

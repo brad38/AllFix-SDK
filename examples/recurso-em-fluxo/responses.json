@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplos.recurso-em-fluxo.info",
+      "match": {},
+      "result": {
+        "label": "Recurso em fluxo"
+      }
+    }
+  ]
+}

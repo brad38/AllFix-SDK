@@ -32,7 +32,7 @@ class AddonToolTests(unittest.TestCase):
             for directory in dirs:
                 with self.subTest(directory=directory.name):
                     output = Path(temporary) / f"{directory.name}.zip"
-                    sdk_version = "1.7.0" if (directory / "ui.json").exists() else "1.6.0"
+                    sdk_version = json.loads((directory / "addon.json").read_bytes())["min_sdk_version"]
                     digest = sdk.write_package(directory, output, sdk_version)
                     self.assertEqual(digest, hashlib.sha256(output.read_bytes()).hexdigest())
                     self.assertEqual(sdk.read_zip(output), sdk.source_files(directory))
@@ -195,8 +195,9 @@ class AddonToolTests(unittest.TestCase):
     def test_schema_discriminators_match_cli(self):
         props = json.loads((ROOT / "schemas/addon-extension-v1.schema.json").read_bytes())["$defs"]
         variants = {variant["properties"]["kind"]["const"] for variant in props["step"]["oneOf"]}
-        self.assertEqual(variants, set(sdk.STEPS))
-        self.assertEqual(set(props["subscription"]["properties"]["event"]["enum"]), sdk.EVENTS)
+        self.assertEqual(variants, set(sdk.STEPS) | {"service.invoke"})
+        known_events = props["subscription"]["properties"]["event"]["anyOf"][0]["enum"]
+        self.assertEqual(set(known_events), sdk.EVENTS | sdk.service_catalog()["events"].keys())
 
 
 if __name__ == "__main__":

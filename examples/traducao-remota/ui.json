@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "contributions": [
+    {
+      "id": "traducao",
+      "point": "store.game.details.sections",
+      "title": "Tradução remota de teste",
+      "components": [
+        {
+          "id": "titulo",
+          "kind": "heading",
+          "props": {
+            "text": "Tradução remota de teste"
+          }
+        },
+        {
+          "id": "baixar",
+          "kind": "button",
+          "props": {
+            "action": "baixar",
+            "label": "Baixar tradução"
+          }
+        },
+        {
+          "id": "conferir",
+          "kind": "button",
+          "props": {
+            "action": "conferir",
+            "label": "Conferir arquivo de destino"
+          }
+        },
+        {
+          "id": "existe",
+          "kind": "status",
+          "props": {
+            "text": "Arquivo de teste encontrado",
+            "tone": "success"
+          },
+          "when": {
+            "path": "result.exists",
+            "op": "truthy"
+          }
+        },
+        {
+          "id": "aplicar",
+          "kind": "button",
+          "props": {
+            "action": "aplicar",
+            "label": "Aplicar tradução"
+          }
+        },
+        {
+          "id": "restaurar",
+          "kind": "button",
+          "props": {
+            "action": "restaurar",
+            "label": "Restaurar arquivo original"
+          }
+        },
+        {
+          "id": "progresso",
+          "kind": "progress",
+          "props": {
+            "label": "Operação",
+            "max": 100,
+            "value": {
+              "bind": "progress.percent",
+              "fallback": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "min_sdk_version": "1.8.0",
+  "services": {
+    "host.services": {
+      "version": "1.0.0",
+      "operations": {
+        "list": {
+          "permissions": [],
+          "arguments": {},
+          "required": [],
+          "interactive": false,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "addon.data": {
+      "version": "1.0.0",
+      "operations": {
+        "get": {
+          "permissions": [
+            "addon.data.read"
+          ],
+          "arguments": {
+            "key": "id",
+            "scope": "scope"
+          },
+          "required": [
+            "key"
+          ],
+          "interactive": false,
+          "timeout_seconds": 5
+        },
+        "set": {
+          "permissions": [
+            "addon.data.write"
+          ],
+          "arguments": {
+            "key": "id",
+            "value": "payload",
+            "scope": "scope"
+          },
+          "required": [
+            "key",
+            "value"
+          ],
+          "interactive": false,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "runtime.program": {
+      "version": "1.0.0",
+      "operations": {
+        "evaluate": {
+          "permissions": [
+            "runtime.program"
+          ],
+          "arguments": {
+            "input": "object"
+          },
+          "required": [],
+          "interactive": false,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "game.process": {
+      "version": "1.0.0",
+      "operations": {
+        "status": {
+          "permissions": [
+            "library.read",
+            "game.process.read"
+          ],
+          "arguments": {},
+          "required": [],
+          "interactive": false,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "game.files": {
+      "version": "1.0.0",
+      "operations": {
+        "read_json": {
+          "permissions": [
+            "library.read",
+            "game.files.read"
+          ],
+          "arguments": {
+            "path": "path"
+          },
+          "required": [
+            "path"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        },
+        "read_log": {
+          "permissions": [
+            "library.read",
+            "game.files.read"
+          ],
+          "arguments": {
+            "path": "path"
+          },
+          "required": [
+            "path"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        },
+        "stat": {
+          "permissions": [
+            "library.read",
+            "game.files.read"
+          ],
+          "arguments": {
+            "path": "path"
+          },
+          "required": [
+            "path"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        },
+        "watch": {
+          "permissions": [
+            "library.read",
+            "game.files.read"
+          ],
+          "arguments": {
+            "path": "path",
+            "seconds": "seconds"
+          },
+          "required": [
+            "path"
+          ],
+          "interactive": true,
+          "timeout_seconds": 25
+        }
+      }
+    },
+    "network.json": {
+      "version": "1.0.0",
+      "operations": {
+        "request": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "url": "https",
+            "method": "method",
+            "body": "payload"
+          },
+          "required": [
+            "url",
+            "method"
+          ],
+          "interactive": true,
+          "timeout_seconds": 20
+        }
+      }
+    },
+    "network.session": {
+      "version": "1.0.0",
+      "operations": {
+        "open": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "url": "websocket"
+          },
+          "required": [
+            "url"
+          ],
+          "interactive": true,
+          "timeout_seconds": 15
+        },
+        "send": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "session_id": "session",
+            "message": "payload"
+          },
+          "required": [
+            "session_id",
+            "message"
+          ],
+          "interactive": true,
+          "timeout_seconds": 15
+        },
+        "receive": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "session_id": "session"
+          },
+          "required": [
+            "session_id"
+          ],
+          "interactive": true,
+          "timeout_seconds": 15
+        },
+        "close": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "session_id": "session"
+          },
+          "required": [
+            "session_id"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        },
+        "status": {
+          "permissions": [
+            "network.request"
+          ],
+          "arguments": {
+            "session_id": "session"
+          },
+          "required": [
+            "session_id"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "events.custom": {
+      "version": "1.0.0",
+      "operations": {
+        "publish": {
+          "permissions": [
+            "events.publish"
+          ],
+          "arguments": {
+            "topic": "topic",
+            "payload": "object"
+          },
+          "required": [
+            "topic",
+            "payload"
+          ],
+          "interactive": true,
+          "timeout_seconds": 5
+        }
+      }
+    },
+    "addon.files": {
+      "version": "1.0.0",
+      "operations": {
+        "import": {
+          "permissions": [
+            "addon.files.write"
+          ],
+          "arguments": {
+            "path": "path",
+            "sha256": "sha256"
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "interactive": true,
+          "timeout_seconds": 120
+        },
+        "stat": {
+          "permissions": [
+            "addon.files.read"
+          ],
+          "arguments": {
+            "path": "path"
+          },
+          "required": [
+            "path"
+          ],
+          "interactive": false,
+          "timeout_seconds": 5
+        }
+      }
+    }
+  },
+  "events": {
+    "file.changed": "game.files.read",
+    "network.message": "network.request"
+  },
+  "revocable_permissions": [
+    "addon.data.read",
+    "addon.data.write",
+    "runtime.program",
+    "game.process.read",
+    "game.files.read",
+    "network.request",
+    "network.loopback",
+    "events.publish",
+    "addon.files.write",
+    "addon.files.read"
+  ]
+}

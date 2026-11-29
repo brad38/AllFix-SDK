@@ -1,5 +1,14 @@
 # Changelog
 
+## SDK 1.8.0
+
+- Execução de programas isolados com orçamento de instruções, tempo e memória delimitada pelos valores do contrato.
+- Invocação de serviços versionados, acesso autorizado a dados, recursos de jogos, JSON HTTP e sessões WebSocket.
+- Eventos personalizados entre complementos e eventos de operações de arquivos e rede.
+- Importação em fluxo de recursos com verificação SHA-256, publicação atômica e progresso.
+- Manifesto com origens declaradas, permissões revogáveis e confirmação de privilégios adicionais em atualizações.
+- CLI com `init --program` e `services`, schemas e exemplos para testar o runtime e os serviços.
+
 ## SDK 1.7.0
 
 - Documento opcional `ui.json` v1 com 17 pontos de extensão, componentes compostos, bindings, coleções, filtros e eventos.

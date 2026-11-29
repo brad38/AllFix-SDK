@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "publicar",
+      "title": "Publicar placar de teste",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "events.custom",
+          "version": "1.0.0",
+          "operation": "publish",
+          "arguments": {
+            "topic": "custom.exemplos.fonte-eventos.placar",
+            "payload": {
+              "categoria": "treino",
+              "score": 73
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event_topics": [
+    "custom.exemplos.fonte-eventos.placar"
+  ]
+}

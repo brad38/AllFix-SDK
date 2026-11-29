@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "hello",
+      "title": "Calcular e salvar",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "runtime.program",
+          "version": "1.0.0",
+          "operation": "evaluate"
+        },
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "set",
+          "arguments": {
+            "key": "calculo",
+            "value": {
+              "bind": "result"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "title": "Ler o cálculo salvo",
+      "steps": [
+        {
+          "kind": "service.invoke",
+          "service": "addon.data",
+          "version": "1.0.0",
+          "operation": "get",
+          "arguments": {
+            "key": "calculo"
+          }
+        }
+      ]
+    }
+  ]
+}
