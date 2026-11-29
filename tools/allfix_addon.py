@@ -26,11 +26,12 @@ GITHUB_REPOSITORY = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_][a-zA
 GETALL_IDS = {"allfix.install.universal", "allfix.install.universal.preview"}
 REF = re.compile(r"[A-Za-z0-9_.-]{1,100}")
 EXTENSION_SDK = "1.6.0"
+ADVANCED_UI_SDK = "1.7.0"
 MAX_RESOURCE = 1024 * 1024
 GAME_TEXT_TYPES = {".txt", ".lang", ".lng", ".loc", ".po", ".csv"}
 PERMISSIONS = {
     "ui.contribute", "library.read", "library.metadata.write", "events.subscribe",
-    "storage.own", "addons.invoke", "network.download", "files.modify", "audio.play",
+    "storage.own", "addons.invoke", "network.download", "files.modify", "audio.play", "ui.theme",
 }
 STEP_GRANTS = {
     "notify": ("ui.contribute",), "modal": ("ui.contribute",),
@@ -54,6 +55,11 @@ EVENTS = {
     "settings.changed",
     "addon.enabled", "addon.disabled",
 }
+UI_EVENTS = {
+    "ui.page.opened", "ui.page.closed", "ui.game.selected", "ui.project.selected",
+    "ui.context.changed", "ui.action.completed", "ui.form.submitted", "ui.theme.changed",
+}
+EVENTS |= UI_EVENTS
 INTERACTIVE_STEPS = {"file.import", "file.download", "file.apply", "file.restore"}
 
 
@@ -436,6 +442,7 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
     permissions = manifest["permissions"]
     if manifest.get("extension") is None:
         require(permissions == [], "permissions exige uma extensão declarada")
+        require("ui" not in manifest, "ui exige extension.json")
         return
     require(manifest["extension"] == "extension.json", "extension deve apontar para extension.json")
     require(version(manifest.get("min_sdk_version"), "min_sdk_version") >= (1, 6, 0),
@@ -517,6 +524,8 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
         action = subscription.get("action")
         require(isinstance(event, str) and event in EVENTS and isinstance(action, str) and action in action_ids,
                 "inscrição em evento com nome ou ação inválida")
+        require(event not in UI_EVENTS or version(manifest["min_sdk_version"], "min_sdk_version") >= (1, 7, 0),
+                f"eventos de interface exigem SDK {ADVANCED_UI_SDK} ou mais recente")
         require((event, action) not in events, "inscrição em evento duplicada")
         events.add((event, action))
         enabled_setting = subscription.get("enabled_setting")
@@ -525,6 +534,322 @@ def extension_files(files: dict[str, bytes], manifest: dict, responses: list[dic
         target = next(item for item in actions if item["id"] == action)
         require(not target.get("fields") and not any(step["kind"] in INTERACTIVE_STEPS for step in target["steps"]),
                 "evento exige ação sem campos nem operações interativas")
+
+
+UI_CATALOG = Path(__file__).resolve().parents[1] / "schemas" / "ui-contract-v1.json"
+UI_PATH_SEGMENT = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,63}")
+UI_HASH = re.compile(r"[0-9a-fA-F]{64}")
+UI_FORBIDDEN = {"__proto__", "constructor", "prototype"}
+UI_FORMATS = {"text", "number", "percent", "count", "date"}
+UI_OPERATORS = {"eq", "ne", "gt", "gte", "lt", "lte", "truthy", "falsy"}
+UI_SCOPES = {"settings", "state", "collections", "context", "metadata", "result", "progress", "event", "item"}
+
+
+def ui_catalog() -> dict:
+    return json.loads(UI_CATALOG.read_bytes())
+
+
+def ui_path(value: object) -> bool:
+    parts = value.split(".") if isinstance(value, str) else []
+    return 2 <= len(parts) <= 4 and len(value) <= 240 and parts[0] in UI_SCOPES and all(
+        UI_PATH_SEGMENT.fullmatch(part) and part not in UI_FORBIDDEN for part in parts[1:]
+    )
+
+
+def ui_scalar(value: object) -> bool:
+    return value is None or type(value) is bool or text(value, 500) or ui_number(value)
+
+
+def ui_data(value: object, name: str) -> None:
+    if isinstance(value, dict):
+        require(len(value) <= 16, f"{name}: registro excede os limites")
+        for key, child in value.items():
+            require(UI_PATH_SEGMENT.fullmatch(key) and key not in UI_FORBIDDEN, f"{name}: chave inválida {key!r}")
+            require(ui_scalar(child), f"{name}: o registro aceita valores escalares")
+    else:
+        require(ui_scalar(value), f"{name}: use valores escalares ou registros")
+
+
+def ui_asset(asset: dict, files: dict[str, bytes]) -> None:
+    fields_only(asset, {"id", "path", "sha256"})
+    path, digest = asset.get("path"), asset.get("sha256")
+    require(isinstance(path, str) and path.lower().endswith(".png") and isinstance(digest, str) and UI_HASH.fullmatch(digest),
+            "recurso visual exige um PNG empacotado com SHA-256")
+    safe_path(path)
+    data = files.get(path, b"")
+    require(33 <= len(data) <= 256 * 1024 and data[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR",
+            f"imagem PNG ausente, inválida ou acima de 256 KiB: {path}")
+    width, height = struct.unpack_from(">II", data, 16)
+    require(0 < width <= 512 and 0 < height <= 512, f"imagem excede 512 × 512: {path}")
+    require(hashlib.sha256(data).hexdigest() == digest.lower(), f"SHA-256 não confere: {path}")
+    offset, has_data = 33, False
+    while offset <= len(data) - 12:
+        size, chunk = struct.unpack_from(">I4s", data, offset)
+        end = offset + size + 12
+        require(end <= len(data), f"PNG truncado: {path}")
+        if chunk == b"IEND":
+            require(size == 0 and end == len(data) and has_data, f"PNG não tem imagem completa: {path}")
+            return
+        require(chunk in {b"IDAT", b"PLTE", b"tRNS", b"sRGB", b"gAMA", b"pHYs"},
+                f"Tipo de bloco PNG indisponível: {path}")
+        has_data |= chunk == b"IDAT"
+        offset = end
+    raise ValidationError(f"PNG sem fim de imagem: {path}")
+
+
+def ui_number(value: object) -> bool:
+    return type(value) in (int, float) and -1_000_000_000 <= value <= 1_000_000_000
+
+
+def ui_theme(theme: object, catalog: dict) -> None:
+    require(isinstance(theme, dict), "theme deve ser um objeto")
+    fields_only(theme, {"order", "tokens"})
+    ui_order(theme)
+    tokens = theme.get("tokens")
+    require(isinstance(tokens, dict) and bool(tokens), "theme exige tokens")
+    fields_only(tokens, set(catalog["theme"]))
+    for token, value in tokens.items():
+        kind = catalog["theme"][token]
+        if kind in {"color", "dark_color"}:
+            require(isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value), f"{token} exige #RRGGBB")
+            if kind == "dark_color":
+                rgb = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+                rgb = [part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in rgb]
+                require(sum(part * factor for part, factor in zip(rgb, (0.2126, 0.7152, 0.0722))) <= 0.18,
+                        f"{token} exige uma cor de fundo escura")
+        elif kind == "radius":
+            require(type(value) is int and 6 <= value <= 24, "radius exige inteiro entre 6 e 24")
+        elif kind == "density":
+            require(value in ("compact", "comfortable"), "density inválida")
+
+
+def ui_order(record: dict) -> None:
+    order = record.get("order", 0)
+    require(type(order) is int and -100 <= order <= 100, "order deve ser inteiro entre -100 e 100")
+
+
+def ui_property(value: object, kind: str, catalog: dict, check_path) -> bool:
+    dynamic = kind in {"text", "number", "boolean", "scalar", "collection"}
+    if dynamic and isinstance(value, dict):
+        fields_only(value, {"bind", "format", "fallback"})
+        path = value.get("bind")
+        check_path(path)
+        require("format" not in value or kind != "collection" and isinstance(value["format"], str) and value["format"] in UI_FORMATS,
+                "formatação de vínculo inválida")
+        require("fallback" not in value or not isinstance(value["fallback"], dict) and
+                ui_property(value["fallback"], kind, catalog, check_path), "fallback tem tipo incompatível")
+        require(kind != "collection" or path.split(".")[0] in {"collections", "result"},
+                "vínculo de coleção deve apontar para collections ou result")
+        return True
+    if kind == "text":
+        return text(value, 2000)
+    if kind == "number":
+        return ui_number(value)
+    if kind == "boolean":
+        return type(value) is bool
+    if kind == "scalar":
+        return ui_scalar(value)
+    if kind == "key":
+        return identifier(value) and value not in UI_FORBIDDEN
+    if kind == "collection":
+        if not isinstance(value, list) or len(value) > catalog["limits"]["items"]:
+            return False
+        for item in value:
+            ui_data(item, "coleção")
+        return True
+    if kind == "choices":
+        return isinstance(value, list) and 0 < len(value) <= 24 and all(
+            label(choice, 120) for choice in value
+        ) and len(set(value)) == len(value)
+    if kind == "columns":
+        return isinstance(value, list) and 0 < len(value) <= 8 and all(
+            isinstance(column, dict) and set(column) == {"key", "label"}
+            and isinstance(column["key"], str) and UI_PATH_SEGMENT.fullmatch(column["key"])
+            and column["key"] not in UI_FORBIDDEN and label(column["label"], 100)
+            for column in value
+        ) and len({column["key"] for column in value}) == len(value)
+    return kind in catalog["choices"] and value in catalog["choices"][kind]
+
+
+def ui_controls(kind: str, props: dict, state: dict, settings: dict) -> None:
+    if kind == "button":
+        require(sum(key in props for key in ("action", "target", "state")) == 1,
+                "button exige exatamente um action, target ou state")
+        require(("state" in props) == ("value" in props), "button com state exige value")
+    if kind not in {"checkbox", "switch", "textbox", "select", "slider"}:
+        return
+    require(("state" in props) != ("setting" in props), f"{kind} exige exatamente um state ou setting")
+    state_name, setting_name = props.get("state"), props.get("setting")
+    if setting_name is not None:
+        setting = settings[setting_name]
+        setting_type = {"checkbox": "toggle", "switch": "toggle", "textbox": "text", "select": "choice"}[kind]
+        require(setting["type"] == setting_type, f"{kind}: tipo de configuração incompatível")
+        if kind == "select" and "choices" in props:
+            require(set(props["choices"]) == set(setting["choices"]), "select deve usar as opções da configuração")
+        return
+    initial = state[state_name]
+    if kind in {"checkbox", "switch"}:
+        require(type(initial) is bool, f"{kind}: state deve começar como booleano")
+    elif kind == "textbox":
+        require(isinstance(initial, str), "textbox: state deve começar como texto")
+    elif kind == "select":
+        require(initial in props.get("choices", ()), "select: choices deve incluir o valor inicial de state")
+    elif kind == "slider":
+        minimum, maximum, step = (props.get(key, default) for key, default in (("min", 0), ("max", 100), ("step", 1)))
+        require(all(map(ui_number, (minimum, maximum, step, initial)))
+                and -100000 <= minimum < maximum <= 100000 and minimum <= initial <= maximum and 0 < step <= maximum - minimum,
+                "slider exige state numérico, limites constantes e step positivo")
+
+
+def ui_document(files: dict[str, bytes], manifest: dict, extension: dict) -> None:
+    catalog = ui_catalog()
+    limits, points, kinds = (catalog[key] for key in ("limits", "points", "components"))
+    require("ui.json" in files and 0 < len(files["ui.json"]) <= limits["document_bytes"],
+            "ui.json ausente ou acima do limite")
+    document = read_document(files, "ui.json")
+    fields_only(document, {"schema_version", "contributions", "state", "collections", "assets", "theme"})
+    require(type(document.get("schema_version")) is int and document["schema_version"] == catalog["schema_version"],
+            "schema_version de ui.json incompatível")
+    require("contributions" in document, "ui.json exige contributions")
+    contributions = records(document, "contributions", limits["contributions"])
+    named_records(contributions, "contributions")
+    state, collections = document.get("state", {}), document.get("collections", {})
+    for keyset, name in ((state, "state"), (collections, "collections")):
+        require(isinstance(keyset, dict) and len(keyset) <= limits[name], f"{name}: limite excedido")
+        require(all(UI_PATH_SEGMENT.fullmatch(key) and key not in UI_FORBIDDEN for key in keyset), f"{name}: chave inválida")
+    require(all(map(ui_scalar, state.values())), "state aceita apenas valores escalares")
+    for key, items in collections.items():
+        require(isinstance(items, list) and len(items) <= limits["items"], f"collections.{key}: limite de itens excedido")
+        for item in items:
+            ui_data(item, f"collections.{key}")
+    assets = records(document, "assets", limits["assets"])
+    asset_ids = named_records(assets, "assets")
+    for asset in assets:
+        ui_asset(asset, files)
+    permissions = manifest["permissions"]
+    if "theme" in document:
+        require("ui.theme" in permissions, "theme exige ui.theme")
+        ui_theme(document["theme"], catalog)
+
+    action_ids = {item["id"] for item in extension["actions"]}
+    settings = {item["id"]: item for item in extension.get("settings", [])}
+    contribution_ids = {item["id"] for item in contributions}
+    node_ids = set()
+    page_ids = {item["id"] for item in contributions if item.get("point") == "app.navigation.items"}
+    targets = set(page_ids)
+    links = []
+    totals = {}
+
+    def nodes(items: list[dict], point: dict, depth: int, in_repeat: bool = False,
+              parent_kind: str | None = None, modal: str | None = None) -> None:
+        require(depth <= limits["depth"], "árvore de componentes excede a profundidade")
+        for node in items:
+            fields_only(node, {"id", "kind", "props", "children", "when"})
+            node_id, kind = node.get("id"), node.get("kind")
+            require(identifier(node_id) and node_id not in node_ids and node_id not in contribution_ids,
+                    "ID de componente duplicado ou inválido")
+            node_ids.add(node_id)
+            require(len(node_ids) <= limits["components"], "limite total de componentes excedido")
+            require(isinstance(kind, str) and kind in kinds, f"componente desconhecido: {kind!r}")
+            require(depth > 1 or kind in point["kinds"], f"{kind} não é aceito neste ponto de extensão")
+            require(kind != "tab" or parent_kind == "tabs", "tab exige um pai tabs")
+            component = kinds[kind]
+
+            def check_path(value: object) -> None:
+                require(ui_path(value), f"caminho de vínculo inválido: {value!r}")
+                scope, key, *_ = value.split(".")
+                require(scope != "item" or in_repeat, "item só pode ser usado dentro de repeat")
+                if scope == "context":
+                    require(len(value.split(".")) == 2 and key in {"gameId", "projectId", "title", "version", "page"},
+                            f"campo de context indisponível: {key}")
+                    if key != "page":
+                        require("library.read" in permissions, "context exige library.read")
+                if scope == "metadata":
+                    require("library.read" in permissions, f"{scope} exige library.read")
+                    require("library.metadata.write" in permissions, "metadata exige library.metadata.write")
+                if scope == "event":
+                    require("events.subscribe" in permissions, "event exige events.subscribe")
+                declarations = {"settings": settings, "state": state, "collections": collections}
+                if scope in declarations:
+                    require(key in declarations[scope], f"vínculo sem declaração: {value}")
+
+            props = node.get("props", {})
+            require(isinstance(props, dict), "props deve ser um objeto")
+            fields_only(props, set(component["properties"]))
+            require(set(component["required"]) <= set(props), f"{kind}: faltam propriedades obrigatórias")
+            for key, value in props.items():
+                require(ui_property(value, component["properties"][key], catalog, check_path),
+                        f"{kind}.{key}: propriedade incompatível")
+            for prop, known in (("asset", asset_ids), ("action", action_ids), ("state", state), ("setting", settings)):
+                require(prop not in props or props[prop] in known, f"{kind}.{prop}: referência inexistente")
+            ui_controls(kind, props, state, settings)
+            if kind == "button" and "state" in props and not isinstance(props["value"], dict):
+                current, update = state[props["state"]], props["value"]
+                require(type(current) is type(update) or ui_number(current) and ui_number(update),
+                        "button: value incompatível com state")
+            require(kind != "repeat" or not in_repeat, "repetições aninhadas não são permitidas")
+            if kind in {"modal", "notification"}:
+                require(node_id not in targets and not in_repeat, "alvo de modal ou notificação duplicado ou dentro de repeat")
+                targets.add(node_id)
+                modal = node_id
+            if "target" in props:
+                links.append((modal, props["target"]))
+
+            if "when" in node:
+                condition = node["when"]
+                require(isinstance(condition, dict), "when deve ser um objeto")
+                fields_only(condition, {"path", "op", "value"})
+                check_path(condition.get("path"))
+                op = condition.get("op")
+                require(isinstance(op, str) and op in UI_OPERATORS and ("value" not in condition if op in ("truthy", "falsy")
+                                               else "value" in condition and ui_scalar(condition["value"])),
+                        "condição inválida")
+            children = records(node, "children", limits["children"])
+            group = component["children"]
+            require(group != "none" or "children" not in node, f"{kind} não pode conter filhos")
+            require(group != "tabs" or children and all(item.get("kind") == "tab" for item in children),
+                    "tabs precisa conter componentes tab")
+            require(group != "menu" or all(item.get("kind") in ("button", "submenu", "divider", "text", "status") for item in children),
+                    "menu aceita button, submenu, divider, text e status")
+            require(kind != "repeat" or children, "repeat exige ao menos um componente filho")
+            if children:
+                nodes(children, point, depth + 1, in_repeat or kind == "repeat", kind, modal)
+
+    for contribution in contributions:
+        fields_only(contribution, {"id", "point", "order", "title", "components"})
+        point_name = contribution.get("point")
+        require(isinstance(point_name, str) and point_name in points, f"ponto de extensão desconhecido: {point_name!r}")
+        point = points[point_name]
+        ui_order(contribution)
+        require("title" not in contribution or label(contribution["title"], 100), "title inválido")
+        require(point_name not in {"app.navigation.items", "store.game.details.tabs", "library.game.contextmenu"}
+                or "title" in contribution, "páginas e abas exigem title")
+        if point["scope"] in {"game", "project"}:
+            require("library.read" in permissions, f"{point_name} exige library.read")
+        count = totals.get(point_name, 0) + 1
+        require(count <= point["limit"], f"{point_name}: excede o limite de contribuições")
+        totals[point_name] = count
+        components = records(contribution, "components", limits["children"])
+        require(bool(components), "contribuição exige componentes")
+        nodes(components, point, 1, modal=contribution["id"])
+    graph = {}
+    for source, target in links:
+        require(target in targets, f"alvo não declarado: {target}")
+        if source is not None:
+            graph.setdefault(source, []).append(target)
+    walked, active = set(), set()
+
+    def walk(target: str) -> None:
+        require(target not in active, f"referência circular entre modais: {target}")
+        if target not in walked:
+            active.add(target)
+            for item in graph.get(target, ()):
+                walk(item)
+            active.remove(target)
+            walked.add(target)
+
+    for target in graph:
+        walk(target)
 
 
 def validate(files: dict[str, bytes], sdk: str | None = None) -> tuple[dict, list[dict]]:
@@ -569,6 +894,14 @@ def validate(files: dict[str, bytes], sdk: str | None = None) -> tuple[dict, lis
     if "installation.recipe.remote" in capabilities:
         remote_recipe(manifest["id"], [rule for rule in responses if rule["capability"] == "installation.recipe.remote"])
     extension_files(files, manifest, responses)
+    if "ui" in manifest:
+        require(manifest["ui"] == "ui.json", "ui deve apontar para ui.json")
+        require(minimum is not None and minimum >= (1, 7, 0),
+                f"ui.json exige min_sdk_version {ADVANCED_UI_SDK} ou mais recente")
+        require("ui.contribute" in manifest["permissions"], "ui.json exige ui.contribute")
+        ui_document(files, manifest, read_document(files, "extension.json"))
+    else:
+        require("ui.theme" not in manifest["permissions"], "ui.theme exige ui.json")
     return manifest, responses
 
 
@@ -600,13 +933,14 @@ def write_json(path: Path, value: object) -> None:
         output.write("\n")
 
 
-def initialize(folder: Path, addon_id: str, name: str) -> None:
+def initialize(folder: Path, addon_id: str, name: str, advanced: bool = False, theme: bool = False) -> None:
     require(identifier(addon_id) and not addon_id.startswith("allfix."), "use um ID exclusivo fora do namespace allfix.*")
     require(text(name, 100) and bool(name.strip()), "informe um nome entre 1 e 100 caracteres")
     capability = f"{addon_id}.info"
     require(identifier(capability), "o ID com o sufixo .info excede o limite")
+    require(advanced or not theme, "--theme exige --advanced")
     folder.mkdir()
-    write_json(folder / "addon.json", {
+    manifest = {
         "manifest_version": 1,
         "id": addon_id,
         "name": name,
@@ -617,19 +951,48 @@ def initialize(folder: Path, addon_id: str, name: str) -> None:
         "permissions": ["ui.contribute"],
         "min_sdk_version": EXTENSION_SDK,
         "extension": "extension.json",
-    })
+    }
+    if advanced:
+        manifest.update(ui="ui.json", min_sdk_version=ADVANCED_UI_SDK)
+    if theme:
+        manifest["permissions"].append("ui.theme")
+    write_json(folder / "addon.json", manifest)
     write_json(folder / "responses.json", {
         "responses": [{"capability": capability, "match": {}, "result": {"label": name}}],
     })
     write_json(folder / "extension.json", {
         "schema_version": 1,
-        "pages": [{"id": "intro", "title": name, "cards": [
+        "pages": [] if advanced else [{"id": "intro", "title": name, "cards": [
             {"id": "welcome", "title": "Bem-vindo", "text": "Primeira contribuição do seu addon.", "actions": ["hello"]},
         ]}],
         "actions": [{"id": "hello", "title": "Saudar", "steps": [
             {"kind": "notify", "text": "Olá! Seu complemento foi carregado."},
         ]}],
     })
+    if advanced:
+        document = {
+            "schema_version": 1,
+            "state": {"mostrar": False},
+            "contributions": [
+                {"id": "painel", "point": "app.navigation.items", "title": name, "components": [
+                    {"id": "boas-vindas", "kind": "heading", "props": {"text": name}},
+                    {"id": "detalhes", "kind": "switch",
+                     "props": {"label": "Mostrar detalhes", "state": "mostrar"}},
+                    {"id": "dica", "kind": "text", "props": {"text": "Esta região reage ao controle acima."},
+                     "when": {"path": "state.mostrar", "op": "truthy"}},
+                    {"id": "saudar", "kind": "button", "props": {"label": "Saudar", "action": "hello"}},
+                ]},
+                {"id": "atalho", "point": "app.header.actions", "components": [
+                    {"id": "abrir", "kind": "button", "props": {"label": "Abrir painel", "target": "painel"}},
+                ]},
+                {"id": "situacao", "point": "app.footer.status", "components": [
+                    {"id": "pronto", "kind": "status", "props": {"text": "Painel ativo", "tone": "accent"}},
+                ]},
+            ],
+        }
+        if theme:
+            document["theme"] = {"tokens": {"accent": "#8B67D6", "panel": "#282036", "radius": 14}}
+        write_json(folder / "ui.json", document)
 
 
 def equal_json(left: object, right: object) -> bool:
@@ -669,6 +1032,9 @@ def main(argv: list[str] | None = None) -> int:
     init.add_argument("path", type=Path)
     init.add_argument("--id", required=True)
     init.add_argument("--name", required=True)
+    init.add_argument("--advanced", action="store_true", help="cria ui.json e declara SDK 1.7.0")
+    init.add_argument("--theme", action="store_true", help="inclui uma paleta de exemplo no projeto avançado")
+    commands.add_parser("points", help="mostra o catálogo de interface em JSON")
     for operation in ("validate", "build", "pack", "inspect", "test"):
         parser = commands.add_parser(operation)
         parser.add_argument("path", type=Path)
@@ -680,8 +1046,10 @@ def main(argv: list[str] | None = None) -> int:
     arguments = cli.parse_args(argv)
     try:
         if arguments.command == "init":
-            initialize(arguments.path, arguments.id, arguments.name)
+            initialize(arguments.path, arguments.id, arguments.name, arguments.advanced, arguments.theme)
             print(f"Criado {arguments.path}")
+        elif arguments.command == "points":
+            print(json.dumps(ui_catalog(), ensure_ascii=False, indent=2))
         elif arguments.command in {"build", "pack"}:
             digest = write_package(arguments.path, arguments.out, arguments.sdk)
             print(f"{digest}  {arguments.out}")

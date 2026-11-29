@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.traducoes.avancadas.info",
+      "match": {},
+      "result": {
+        "label": "Traduções · demonstração"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+mensagem.demo=Bem-vindo ao exemplo All-Fix

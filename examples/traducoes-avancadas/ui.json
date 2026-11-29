@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "collections": {
+    "recursos": [
+      {
+        "nome": "Texto Português (Brasil)",
+        "arquivo": "localizacao-teste.txt",
+        "versao": "1.0.0"
+      }
+    ]
+  },
+  "contributions": [
+    {
+      "id": "rotulo-loja",
+      "point": "store.game.card.badges",
+      "components": [
+        {
+          "id": "rotulo-traducao",
+          "kind": "badge",
+          "props": {
+            "text": "Tradução de exemplo",
+            "tone": "accent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu-traducao",
+      "point": "library.game.contextmenu",
+      "title": "Traduções de exemplo",
+      "components": [
+        {
+          "id": "abrir-gerenciamento",
+          "kind": "button",
+          "props": {
+            "label": "Traduções de exemplo",
+            "icon": "globe",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "traducao-jogo",
+      "point": "store.game.details.sections",
+      "components": [
+        {
+          "id": "cabecalho-jogo",
+          "kind": "heading",
+          "props": {
+            "text": "Tradução de exemplo"
+          }
+        },
+        {
+          "id": "instalada",
+          "kind": "status",
+          "props": {
+            "text": "Recurso aplicado",
+            "tone": "success"
+          },
+          "when": {
+            "path": "metadata.traducao",
+            "op": "truthy"
+          }
+        },
+        {
+          "id": "nao-instalada",
+          "kind": "status",
+          "props": {
+            "text": "Aguardando aplicação",
+            "tone": "neutral"
+          },
+          "when": {
+            "path": "metadata.traducao",
+            "op": "falsy"
+          }
+        },
+        {
+          "id": "progresso-aplicar",
+          "kind": "progress",
+          "props": {
+            "label": "Progresso da operação",
+            "value": {
+              "bind": "progress.percent",
+              "fallback": 0
+            },
+            "max": 100
+          }
+        },
+        {
+          "id": "aplicar",
+          "kind": "button",
+          "props": {
+            "label": "Aplicar recurso de teste",
+            "icon": "download",
+            "action": "aplicar"
+          }
+        },
+        {
+          "id": "restaurar",
+          "kind": "button",
+          "props": {
+            "label": "Restaurar arquivo original",
+            "action": "restaurar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "components": [
+        {
+          "id": "instrucao",
+          "kind": "text",
+          "props": {
+            "text": "Use a seção Tradução de exemplo nos detalhes de um jogo de teste que contenha localizacao-teste.txt."
+          }
+        },
+        {
+          "id": "tabela",
+          "kind": "table",
+          "props": {
+            "items": {
+              "bind": "collections.recursos"
+            },
+            "columns": [
+              {
+                "key": "nome",
+                "label": "Recurso"
+              },
+              {
+                "key": "arquivo",
+                "label": "Arquivo"
+              },
+              {
+                "key": "versao",
+                "label": "Versão"
+              }
+            ]
+          }
+        },
+        {
+          "id": "confirmar",
+          "kind": "switch",
+          "props": {
+            "label": "Exibir notas do recurso",
+            "setting": "detalhes"
+          }
+        },
+        {
+          "id": "nota",
+          "kind": "text",
+          "props": {
+            "text": "O All-Fix pede confirmação e preserva o arquivo original."
+          },
+          "when": {
+            "path": "settings.detalhes",
+            "op": "truthy"
+          }
+        }
+      ],
+      "title": "Traduções de exemplo"
+    }
+  ]
+}

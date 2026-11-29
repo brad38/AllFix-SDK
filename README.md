@@ -13,6 +13,11 @@ Use Python 3.11 ou superior. O CLI usa apenas a biblioteca padrão. O All-Fix pr
 
 Abra **Loja de jogos → Complementos** no All-Fix. Carregue o ZIP local, revise as permissões e ative o complemento. Abra **Meu complemento** no menu da Loja e selecione **Saudar**.
 
+Com um Desktop compatível com o SDK 1.7.0, acrescente `--advanced` ao comando `init` para criar um `ui.json`. Use `python tools/allfix_addon.py points` para consultar o registro da interface.
+
+- [Pontos de extensão, componentes e propriedades](docs/MATRIZ-INTERFACE.md)
+- [Bindings, eventos, temas e exemplos avançados](docs/INTERFACE-AVANCADA.md)
+
 - [Desenvolvimento, empacotamento, publicação e atualização](docs/DESENVOLVIMENTO.md)
 - [Referência de contratos, eventos, permissões e operações](docs/REFERENCIA.md)
 - [Exemplos e reprodução das verificações](docs/EXEMPLOS.md)

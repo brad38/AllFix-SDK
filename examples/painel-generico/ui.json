@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "state": {
+    "busca": "",
+    "nivel": 2
+  },
+  "collections": {
+    "atividades": [
+      {
+        "nome": "Anotações",
+        "descricao": "Registre observações da sessão."
+      },
+      {
+        "nome": "Projetos",
+        "descricao": "Organize os itens a revisar."
+      },
+      {
+        "nome": "Relatório",
+        "descricao": "Consulte o resumo da sessão."
+      }
+    ]
+  },
+  "contributions": [
+    {
+      "id": "item-cabecalho",
+      "point": "app.header.actions",
+      "components": [
+        {
+          "id": "atalho",
+          "kind": "button",
+          "props": {
+            "label": "Caderno",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "status-rodape",
+      "point": "app.footer.status",
+      "components": [
+        {
+          "id": "salvo",
+          "kind": "status",
+          "props": {
+            "text": {
+              "bind": "settings.rotulo",
+              "fallback": "Caderno de sessões"
+            },
+            "tone": "accent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "toolbar",
+      "point": "store.toolbar.actions",
+      "components": [
+        {
+          "id": "atalho-store",
+          "kind": "button",
+          "props": {
+            "label": "Abrir caderno",
+            "target": "painel"
+          }
+        }
+      ]
+    },
+    {
+      "id": "painel",
+      "point": "app.navigation.items",
+      "components": [
+        {
+          "id": "fichas",
+          "kind": "tabs",
+          "children": [
+            {
+              "id": "ficha-atividades",
+              "kind": "tab",
+              "props": {
+                "label": "Atividades"
+              },
+              "children": [
+                {
+                  "id": "busca",
+                  "kind": "textbox",
+                  "props": {
+                    "label": "Filtrar atividades",
+                    "state": "busca"
+                  }
+                },
+                {
+                  "id": "lista",
+                  "kind": "repeat",
+                  "props": {
+                    "items": {
+                      "bind": "collections.atividades"
+                    },
+                    "filter": {
+                      "bind": "state.busca",
+                      "fallback": ""
+                    },
+                    "sort": "nome"
+                  },
+                  "children": [
+                    {
+                      "id": "linha",
+                      "kind": "text",
+                      "props": {
+                        "text": {
+                          "bind": "item.nome",
+                          "fallback": ""
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ficha-opcoes",
+              "kind": "tab",
+              "props": {
+                "label": "Opções"
+              },
+              "children": [
+                {
+                  "id": "rotulo",
+                  "kind": "textbox",
+                  "props": {
+                    "label": "Texto no rodapé",
+                    "setting": "rotulo"
+                  }
+                },
+                {
+                  "id": "nivel",
+                  "kind": "slider",
+                  "props": {
+                    "label": "Nível da sessão",
+                    "state": "nivel",
+                    "min": 0,
+                    "max": 5,
+                    "step": 1
+                  }
+                },
+                {
+                  "id": "contador",
+                  "kind": "counter",
+                  "props": {
+                    "value": {
+                      "bind": "state.nivel",
+                      "fallback": 2
+                    },
+                    "label": "Nível"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "abrir-info",
+          "kind": "button",
+          "props": {
+            "label": "Sobre o caderno",
+            "target": "sobre"
+          }
+        },
+        {
+          "id": "sobre",
+          "kind": "modal",
+          "props": {
+            "title": "Sobre o caderno"
+          },
+          "children": [
+            {
+              "id": "descricao",
+              "kind": "text",
+              "props": {
+                "text": "Exemplo de páginas e configurações genéricas."
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Caderno de sessões"
+    }
+  ]
+}

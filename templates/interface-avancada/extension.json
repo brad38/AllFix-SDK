@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "hello",
+      "title": "Saudar",
+      "steps": [
+        {
+          "kind": "notify",
+          "text": "Olá! Seu complemento foi carregado."
+        }
+      ]
+    }
+  ]
+}

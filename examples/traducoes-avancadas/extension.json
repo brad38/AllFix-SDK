@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "aplicar",
+      "title": "Aplicar tradução de teste",
+      "steps": [
+        {
+          "kind": "file.apply",
+          "path": "localizacao-teste.txt",
+          "source": "package:payload/traducao.txt",
+          "sha256": "13cb8635f573c1cc9f9e613281c49ebe185fdeff9b527e0b207718c7e0411f3e"
+        },
+        {
+          "kind": "metadata.set",
+          "key": "traducao",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "restaurar",
+      "title": "Restaurar arquivo de teste",
+      "steps": [
+        {
+          "kind": "file.restore",
+          "path": "localizacao-teste.txt"
+        },
+        {
+          "kind": "metadata.set",
+          "key": "traducao",
+          "value": false
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "detalhes",
+      "label": "Exibir notas do recurso",
+      "type": "toggle",
+      "default": false
+    }
+  ],
+  "subscriptions": []
+}

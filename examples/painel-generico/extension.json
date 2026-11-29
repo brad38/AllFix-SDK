@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [],
+  "settings": [
+    {
+      "id": "rotulo",
+      "label": "Texto no rodapé",
+      "type": "text",
+      "default": "Caderno de sessões"
+    }
+  ],
+  "subscriptions": []
+}

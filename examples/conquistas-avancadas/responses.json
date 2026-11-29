@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.conquistas.avancadas.info",
+      "match": {},
+      "result": {
+        "label": "Conquistas · demonstração"
+      }
+    }
+  ]
+}

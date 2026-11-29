@@ -9,7 +9,7 @@
 
 Use um ID estável em minúsculas, sob um namespace que você controla. As capacidades fornecidas começam pelo ID do próprio complemento seguido de um ponto. IDs reservados pelo All-Fix e pelo GetAll pertencem aos respectivos projetos.
 
-O primeiro argumento de **init** é uma pasta nova dentro de um diretório existente. O CLI gera um manifesto, uma resposta simples e uma extensão com página e ação. Você também pode copiar [o template](../templates/declarativo) e alterar os IDs, nomes e conteúdo.
+O primeiro argumento de **init** é uma pasta nova dentro de um diretório existente. O CLI gera um manifesto, uma resposta simples e uma extensão com página e ação. Você também pode copiar [o template](../templates/declarativo) e alterar os IDs, nomes e conteúdo. Use **init --advanced** ou copie [o template avançado](../templates/interface-avancada) para criar contribuições com o SDK 1.7.0.
 
 ## Ferramentas
 
@@ -18,6 +18,8 @@ Execute o comando com **python tools/allfix_addon.py**.
 | Comando | Resultado |
 | --- | --- |
 | init PASTA --id ID --name NOME | Cria três documentos iniciais |
+| init PASTA --advanced --id ID --name NOME | Gera uma página própria e contribuições para pontos de extensão |
+| points | Mostra o catálogo versionado de pontos e componentes em JSON |
 | validate PASTA_OU_ZIP [--sdk X.Y.Z] | Verifica arquivos, contratos, referências e versão-alvo |
 | build PASTA --out PACOTE.zip [--sdk X.Y.Z] | Valida e gera o ZIP repetível, com SHA-256 na saída |
 | pack PASTA --out PACOTE.zip [--sdk X.Y.Z] | Equivale a build para complementos declarativos |

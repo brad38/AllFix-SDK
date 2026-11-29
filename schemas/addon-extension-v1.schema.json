@@ -645,7 +645,15 @@
             "game.stopped",
             "installation.completed",
             "installation.started",
-            "settings.changed"
+            "settings.changed",
+            "ui.action.completed",
+            "ui.context.changed",
+            "ui.form.submitted",
+            "ui.game.selected",
+            "ui.page.closed",
+            "ui.page.opened",
+            "ui.project.selected",
+            "ui.theme.changed"
           ]
         },
         "action": {

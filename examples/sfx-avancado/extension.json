@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "pages": [],
+  "actions": [
+    {
+      "id": "pulso",
+      "title": "Reproduzir pulso",
+      "steps": [
+        {
+          "kind": "audio.play",
+          "source": "payload/pulso.wav",
+          "sha256": "0ef1a8df2923076d559beb351ec598bc90f970af66a804f80c1eec7a8b3f8779"
+        }
+      ]
+    },
+    {
+      "id": "suave",
+      "title": "Reproduzir suave",
+      "steps": [
+        {
+          "kind": "audio.play",
+          "source": "payload/suave.wav",
+          "sha256": "f08585137c1c90acb55a51cd4b4c8f82848e566d564af9071622b32c1257729c"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "som",
+      "label": "Selecionar prévia",
+      "type": "choice",
+      "choices": [
+        "Pulso",
+        "Suave"
+      ],
+      "default": "Pulso"
+    },
+    {
+      "id": "iniciar",
+      "label": "Pulso ao iniciar jogo",
+      "type": "toggle",
+      "default": false
+    },
+    {
+      "id": "instalar",
+      "label": "Suave ao concluir instalação",
+      "type": "toggle",
+      "default": false
+    }
+  ],
+  "subscriptions": [
+    {
+      "event": "game.started",
+      "action": "pulso",
+      "enabled_setting": "iniciar"
+    },
+    {
+      "event": "installation.completed",
+      "action": "suave",
+      "enabled_setting": "instalar"
+    }
+  ]
+}

@@ -59,7 +59,8 @@
           "library.read",
           "network.download",
           "storage.own",
-          "ui.contribute"
+          "ui.contribute",
+          "ui.theme"
         ]
       }
     },
@@ -110,8 +111,46 @@
     },
     "extension": {
       "const": "extension.json"
+    },
+    "ui": {
+      "const": "ui.json"
     }
   },
+  "dependentRequired": {
+    "ui": [
+      "extension",
+      "min_sdk_version"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "ui"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "contains": {
+              "const": "ui.contribute"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "permissions": {
+            "not": {
+              "contains": {
+                "const": "ui.theme"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "if": {
     "required": [
       "extension"

@@ -1,0 +1,785 @@
+{
+  "schema_version": 1,
+  "min_sdk_version": "1.7.0",
+  "limits": {
+    "document_bytes": 262144,
+    "contributions": 24,
+    "components": 144,
+    "depth": 6,
+    "children": 24,
+    "items": 128,
+    "rendered_items": 24,
+    "assets": 12,
+    "state": 24,
+    "collections": 12
+  },
+  "points": {
+    "app.header.actions": {
+      "scope": "app",
+      "limit": 3,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip"
+      ]
+    },
+    "app.navigation.items": {
+      "scope": "app",
+      "limit": 8,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    },
+    "app.sidebar.sections": {
+      "scope": "app",
+      "limit": 4,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    },
+    "app.footer.status": {
+      "scope": "app",
+      "limit": 3,
+      "kinds": [
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "text",
+        "tooltip"
+      ]
+    },
+    "library.toolbar.actions": {
+      "scope": "app",
+      "limit": 4,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip",
+        "menu",
+        "submenu",
+        "progress",
+        "text"
+      ]
+    },
+    "library.game.card.actions": {
+      "scope": "game",
+      "limit": 2,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip"
+      ]
+    },
+    "library.game.card.badges": {
+      "scope": "game",
+      "limit": 2,
+      "kinds": [
+        "badge",
+        "counter",
+        "status"
+      ]
+    },
+    "library.game.card.content": {
+      "scope": "game",
+      "limit": 2,
+      "kinds": [
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "container",
+        "row",
+        "column",
+        "repeat"
+      ]
+    },
+    "library.game.contextmenu": {
+      "scope": "game",
+      "limit": 3,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip",
+        "menu",
+        "submenu",
+        "progress",
+        "text"
+      ]
+    },
+    "library.game.details.sections": {
+      "scope": "game",
+      "limit": 4,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    },
+    "store.toolbar.actions": {
+      "scope": "app",
+      "limit": 4,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip",
+        "menu",
+        "submenu",
+        "progress",
+        "text"
+      ]
+    },
+    "store.game.card.actions": {
+      "scope": "game",
+      "limit": 2,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip"
+      ]
+    },
+    "store.game.card.badges": {
+      "scope": "game",
+      "limit": 2,
+      "kinds": [
+        "badge",
+        "counter",
+        "status"
+      ]
+    },
+    "store.game.details.tabs": {
+      "scope": "game",
+      "limit": 4,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    },
+    "store.game.details.sections": {
+      "scope": "game",
+      "limit": 4,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    },
+    "store.project.actions": {
+      "scope": "project",
+      "limit": 3,
+      "kinds": [
+        "button",
+        "icon",
+        "badge",
+        "counter",
+        "status",
+        "tooltip",
+        "menu",
+        "submenu",
+        "progress",
+        "text"
+      ]
+    },
+    "settings.sections": {
+      "scope": "app",
+      "limit": 4,
+      "kinds": [
+        "card",
+        "container",
+        "row",
+        "column",
+        "grid",
+        "list",
+        "table",
+        "tabs",
+        "tab",
+        "menu",
+        "expandable",
+        "heading",
+        "text",
+        "progress",
+        "counter",
+        "status",
+        "badge",
+        "button",
+        "icon",
+        "image",
+        "divider",
+        "textbox",
+        "checkbox",
+        "select",
+        "switch",
+        "slider",
+        "tooltip",
+        "modal",
+        "notification",
+        "loading",
+        "empty",
+        "error",
+        "repeat",
+        "submenu"
+      ]
+    }
+  },
+  "components": {
+    "text": {
+      "properties": {
+        "text": "text"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "none"
+    },
+    "heading": {
+      "properties": {
+        "text": "text",
+        "level": "number"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "none"
+    },
+    "icon": {
+      "properties": {
+        "icon": "icon",
+        "label": "text"
+      },
+      "required": [
+        "icon"
+      ],
+      "children": "none"
+    },
+    "image": {
+      "properties": {
+        "asset": "key",
+        "alt": "text"
+      },
+      "required": [
+        "asset",
+        "alt"
+      ],
+      "children": "none"
+    },
+    "button": {
+      "properties": {
+        "label": "text",
+        "icon": "icon",
+        "action": "key",
+        "target": "key",
+        "state": "key",
+        "value": "scalar",
+        "disabled": "boolean",
+        "variant": "variant"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "none"
+    },
+    "badge": {
+      "properties": {
+        "text": "text",
+        "tone": "tone"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "none"
+    },
+    "card": {
+      "properties": {
+        "title": "text"
+      },
+      "required": [],
+      "children": "any"
+    },
+    "container": {
+      "properties": {},
+      "required": [],
+      "children": "any"
+    },
+    "row": {
+      "properties": {},
+      "required": [],
+      "children": "any"
+    },
+    "column": {
+      "properties": {},
+      "required": [],
+      "children": "any"
+    },
+    "grid": {
+      "properties": {
+        "columns": "number"
+      },
+      "required": [],
+      "children": "any"
+    },
+    "list": {
+      "properties": {},
+      "required": [],
+      "children": "any"
+    },
+    "table": {
+      "properties": {
+        "items": "collection",
+        "columns": "columns"
+      },
+      "required": [
+        "items",
+        "columns"
+      ],
+      "children": "none"
+    },
+    "tabs": {
+      "properties": {},
+      "required": [],
+      "children": "tabs"
+    },
+    "tab": {
+      "properties": {
+        "label": "text"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "any"
+    },
+    "menu": {
+      "properties": {
+        "label": "text"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "menu"
+    },
+    "submenu": {
+      "properties": {
+        "label": "text"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "menu"
+    },
+    "divider": {
+      "properties": {},
+      "required": [],
+      "children": "none"
+    },
+    "progress": {
+      "properties": {
+        "value": "number",
+        "max": "number",
+        "label": "text"
+      },
+      "required": [
+        "value"
+      ],
+      "children": "none"
+    },
+    "counter": {
+      "properties": {
+        "value": "number",
+        "label": "text"
+      },
+      "required": [
+        "value"
+      ],
+      "children": "none"
+    },
+    "status": {
+      "properties": {
+        "text": "text",
+        "tone": "tone"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "none"
+    },
+    "textbox": {
+      "properties": {
+        "label": "text",
+        "placeholder": "text",
+        "state": "key",
+        "setting": "key"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "none"
+    },
+    "checkbox": {
+      "properties": {
+        "label": "text",
+        "state": "key",
+        "setting": "key"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "none"
+    },
+    "select": {
+      "properties": {
+        "label": "text",
+        "choices": "choices",
+        "state": "key",
+        "setting": "key"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "none"
+    },
+    "switch": {
+      "properties": {
+        "label": "text",
+        "state": "key",
+        "setting": "key"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "none"
+    },
+    "slider": {
+      "properties": {
+        "label": "text",
+        "state": "key",
+        "min": "number",
+        "max": "number",
+        "step": "number"
+      },
+      "required": [
+        "label",
+        "state"
+      ],
+      "children": "none"
+    },
+    "tooltip": {
+      "properties": {
+        "text": "text"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "any"
+    },
+    "expandable": {
+      "properties": {
+        "label": "text",
+        "open": "boolean"
+      },
+      "required": [
+        "label"
+      ],
+      "children": "any"
+    },
+    "modal": {
+      "properties": {
+        "title": "text"
+      },
+      "required": [
+        "title"
+      ],
+      "children": "any"
+    },
+    "notification": {
+      "properties": {
+        "title": "text",
+        "text": "text"
+      },
+      "required": [
+        "text"
+      ],
+      "children": "none"
+    },
+    "loading": {
+      "properties": {
+        "text": "text"
+      },
+      "required": [],
+      "children": "none"
+    },
+    "empty": {
+      "properties": {
+        "text": "text"
+      },
+      "required": [],
+      "children": "none"
+    },
+    "error": {
+      "properties": {
+        "text": "text"
+      },
+      "required": [],
+      "children": "none"
+    },
+    "repeat": {
+      "properties": {
+        "items": "collection",
+        "filter": "text",
+        "sort": "key",
+        "direction": "direction"
+      },
+      "required": [
+        "items"
+      ],
+      "children": "any"
+    }
+  },
+  "choices": {
+    "icon": [
+      "info",
+      "star",
+      "folder",
+      "search",
+      "check",
+      "download",
+      "sound",
+      "settings",
+      "game",
+      "grid",
+      "globe",
+      "image",
+      "heart",
+      "filter",
+      "chevron"
+    ],
+    "tone": [
+      "neutral",
+      "accent",
+      "success",
+      "warning",
+      "danger"
+    ],
+    "variant": [
+      "neutral",
+      "primary",
+      "quiet"
+    ],
+    "direction": [
+      "asc",
+      "desc"
+    ],
+    "format": [
+      "text",
+      "number",
+      "percent",
+      "count",
+      "date"
+    ],
+    "condition": [
+      "eq",
+      "ne",
+      "gt",
+      "gte",
+      "lt",
+      "lte",
+      "truthy",
+      "falsy"
+    ]
+  },
+  "theme": {
+    "accent": "color",
+    "surface": "dark_color",
+    "panel": "dark_color",
+    "border": "color",
+    "radius": "radius",
+    "density": "density"
+  },
+  "events": [
+    "ui.page.opened",
+    "ui.page.closed",
+    "ui.game.selected",
+    "ui.project.selected",
+    "ui.context.changed",
+    "ui.action.completed",
+    "ui.form.submitted",
+    "ui.theme.changed"
+  ]
+}

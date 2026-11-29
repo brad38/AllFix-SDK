@@ -10,7 +10,7 @@
 | Contratos JSON | **manifest_version** ou **schema_version** de cada documento |
 | Complementos | **version** do pacote e versão de cada capacidade fornecida |
 
-A extensão adiciona um campo opcional ao manifesto v1. Um complemento existente sem extensão continua com **permissions** vazio. IDs, origens e contratos de instalação do GetAll mantêm seus contratos próprios. Declare **min_sdk_version** para usar novas capacidades e use **max_sdk_version** quando houver limite de compatibilidade verificado.
+A extensão adiciona um campo opcional ao manifesto v1. Um complemento existente sem extensão continua com **permissions** vazio. IDs, origens e contratos de instalação do GetAll mantêm seus contratos próprios. Declare **min_sdk_version** para usar novas capacidades e use **max_sdk_version** quando houver limite de compatibilidade verificado. O contrato de interface avançada requer SDK 1.7.0 e usa sua própria revisão. Os complementos de 1.6.0 continuam aceitos pelo host.
 
 Uma capacidade nova exige aumento da versão do SDK. Mudanças incompatíveis nos documentos exigem revisão do contrato. Atualize a referência, o schema, os exemplos e os testes junto com o contrato. Use a opção **--sdk** do validador para verificar as versões declaradas. O CLI também valida referências entre arquivos, permissões e regras que não são expressáveis pelo JSON Schema.
 
