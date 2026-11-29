@@ -98,4 +98,4 @@ O complemento solicita **events.subscribe** e declara **subscriptions** em **ext
 
 Por pacote, a versão 1 aceita até **24 contribuições**, **144 componentes**, **6 níveis**, **24 filhos por nó**, **12 imagens**, **24 chaves de estado** e **12 coleções**. Cada coleção tem até **128 registros** e o renderer mostra até **24 itens de cada vez**. O documento tem até **256 KiB**. Consulte os limites por região e as escolhas de ícones em [ui-contract-v1.json](../schemas/ui-contract-v1.json).
 
-O contrato expõe componentes, fontes de dados e CSS tokens específicos. Execução programável exige uma modalidade com sandbox efetivo e permanece pendente.
+O contrato de interface expõe componentes, fontes de dados e tokens CSS específicos. A VM do SDK 1.8.0 pode alimentar os vínculos com os resultados de suas ações. As instruções do programa operam sobre dados JSON e passam pelo mesmo contrato de serviços do complemento. [Programas e limites da VM](PROGRAMAS.md)
