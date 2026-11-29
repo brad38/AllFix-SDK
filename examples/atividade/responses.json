@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.atividade.info",
+      "match": {},
+      "result": {
+        "label": "Registro de inicialização"
+      }
+    }
+  ]
+}

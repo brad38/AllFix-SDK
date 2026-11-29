@@ -1,0 +1,12 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.provedor.saudacao",
+      "match": {},
+      "result": {
+        "message": "Olá do provedor.",
+        "language": "pt-BR"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "exemplo.consumidor",
+  "name": "Consumidor de saudação",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "min_sdk_version": "1.6.0",
+  "capabilities": [
+    "exemplo.consumidor.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "addons.invoke"
+  ],
+  "extension": "extension.json"
+}

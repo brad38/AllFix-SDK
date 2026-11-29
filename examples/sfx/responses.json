@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.sfx.info",
+      "match": {},
+      "result": {
+        "label": "Som de download"
+      }
+    }
+  ]
+}

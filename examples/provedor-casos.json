@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "capability": "exemplo.provedor.saudacao",
+      "payload": {},
+      "expected": [
+        {
+          "message": "Olá do provedor.",
+          "language": "pt-BR"
+        }
+      ]
+    },
+    {
+      "capability": "exemplo.provedor.saudacao",
+      "payload": {
+        "game_id": "teste"
+      },
+      "expected": [
+        {
+          "message": "Olá do provedor.",
+          "language": "pt-BR"
+        }
+      ]
+    },
+    {
+      "capability": "exemplo.provedor.ausente",
+      "payload": {},
+      "expected": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "seu-nome.hello.info",
+      "match": {},
+      "result": {
+        "label": "Meu primeiro complemento"
+      }
+    }
+  ]
+}

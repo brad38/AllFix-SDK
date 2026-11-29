@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "demo",
+      "title": "Demonstração",
+      "placement": "sidebar",
+      "cards": [
+        {
+          "id": "saudacao",
+          "title": "Painel do complemento",
+          "text": "Abra a janela ou altere a sua preferência.",
+          "actions": [
+            "abrir",
+            "escolher"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "painel-biblioteca",
+      "title": "Demonstração",
+      "placement": "library",
+      "cards": [
+        {
+          "id": "opcoes",
+          "title": "Ações do complemento",
+          "actions": [
+            "abrir"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "abrir",
+      "title": "Abrir janela",
+      "steps": [
+        {
+          "kind": "modal",
+          "title": "Painel de demonstração",
+          "text": "Seu complemento registrou uma página na Loja."
+        }
+      ]
+    },
+    {
+      "id": "escolher",
+      "title": "Escolher modo",
+      "steps": [
+        {
+          "kind": "setting.set",
+          "key": "modo",
+          "value": {
+            "field": "modo"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "id": "modo",
+          "label": "Modo",
+          "type": "choice",
+          "choices": [
+            "Padrão",
+            "Compacto"
+          ]
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "modo",
+      "type": "choice",
+      "label": "Modo",
+      "choices": [
+        "Padrão",
+        "Compacto"
+      ],
+      "default": "Padrão"
+    }
+  ]
+}

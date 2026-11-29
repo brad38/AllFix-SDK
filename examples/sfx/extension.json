@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "sons",
+      "title": "Sons",
+      "placement": "sidebar",
+      "cards": [
+        {
+          "id": "concluido",
+          "title": "Download concluído",
+          "text": "Ouça o som usado ao concluir um download.",
+          "actions": [
+            "tocar"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "tocar",
+      "title": "Tocar som",
+      "steps": [
+        {
+          "kind": "audio.play",
+          "source": "payload/complete.wav",
+          "sha256": "0b264c1448b3419eb793922e20b651ec8e8ec69dcbc810d2c485406d31f7b3f0"
+        }
+      ]
+    }
+  ],
+  "subscriptions": [
+    {
+      "event": "download.completed",
+      "action": "tocar",
+      "enabled_setting": "som-automatico"
+    }
+  ],
+  "settings": [
+    {
+      "id": "som-automatico",
+      "type": "toggle",
+      "label": "Tocar som ao concluir downloads",
+      "default": true
+    }
+  ]
+}

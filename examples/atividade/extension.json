@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "atividade",
+      "title": "Atividade",
+      "placement": "game",
+      "cards": [
+        {
+          "id": "abertura",
+          "title": "Inicialização pelo All-Fix",
+          "text": "Este complemento registra a abertura pelo All-Fix nos seus dados de jogo.",
+          "actions": [
+            "identidade"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "registrar",
+      "title": "Registrar abertura",
+      "steps": [
+        {
+          "kind": "metadata.set",
+          "key": "iniciado-pelo-allfix",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "identidade",
+      "title": "Consultar jogo",
+      "steps": [
+        {
+          "kind": "library.get"
+        }
+      ]
+    }
+  ],
+  "subscriptions": [
+    {
+      "event": "game.started",
+      "action": "registrar"
+    }
+  ]
+}

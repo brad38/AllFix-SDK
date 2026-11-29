@@ -1,0 +1,16 @@
+{
+  "manifest_version": 1,
+  "id": "seu-nome.hello",
+  "name": "Meu primeiro complemento",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "capabilities": [
+    "seu-nome.hello.info"
+  ],
+  "permissions": [
+    "ui.contribute"
+  ],
+  "min_sdk_version": "1.6.0",
+  "extension": "extension.json"
+}

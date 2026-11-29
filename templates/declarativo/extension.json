@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "intro",
+      "title": "Meu primeiro complemento",
+      "cards": [
+        {
+          "id": "welcome",
+          "title": "Bem-vindo",
+          "text": "Primeira contribuição do seu addon.",
+          "actions": [
+            "hello"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "hello",
+      "title": "Saudar",
+      "steps": [
+        {
+          "kind": "notify",
+          "text": "Olá! Seu complemento foi carregado."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 1,
+  "id": "exemplo.traducao",
+  "name": "Tradução de demonstração",
+  "version": "1.0.0",
+  "api_version": "1.0",
+  "entrypoint": "responses.json",
+  "min_sdk_version": "1.6.0",
+  "capabilities": [
+    "exemplo.traducao.info"
+  ],
+  "permissions": [
+    "ui.contribute",
+    "library.read",
+    "storage.own",
+    "files.modify",
+    "network.download"
+  ],
+  "extension": "extension.json"
+}

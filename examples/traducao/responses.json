@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.traducao.info",
+      "match": {},
+      "result": {
+        "label": "Tradução de demonstração"
+      }
+    }
+  ]
+}

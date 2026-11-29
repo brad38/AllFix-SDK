@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.interface.info",
+      "match": {},
+      "result": {
+        "label": "Painel de demonstração"
+      }
+    }
+  ]
+}

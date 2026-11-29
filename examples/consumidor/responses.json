@@ -1,0 +1,11 @@
+{
+  "responses": [
+    {
+      "capability": "exemplo.consumidor.info",
+      "match": {},
+      "result": {
+        "label": "Consumidor de saudação"
+      }
+    }
+  ]
+}

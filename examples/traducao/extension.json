@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "traducao",
+      "title": "Tradução",
+      "placement": "game",
+      "cards": [
+        {
+          "id": "texto",
+          "title": "Tradução de teste",
+          "text": "Use em um jogo de teste com o arquivo localizacao-teste.txt.",
+          "actions": [
+            "aplicar",
+            "restaurar",
+            "baixar-e-aplicar"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "aplicar",
+      "title": "Aplicar tradução",
+      "steps": [
+        {
+          "kind": "file.apply",
+          "source": "package:payload/preview.txt",
+          "sha256": "dd2cf3b4efe61d159a83fd6302ac0a55aa7bf8214e31aa3db406b33b7ddeddcf",
+          "path": "localizacao-teste.txt"
+        }
+      ]
+    },
+    {
+      "id": "restaurar",
+      "title": "Restaurar original",
+      "steps": [
+        {
+          "kind": "file.restore",
+          "path": "localizacao-teste.txt"
+        }
+      ]
+    },
+    {
+      "id": "baixar-e-aplicar",
+      "title": "Baixar e aplicar tradução",
+      "steps": [
+        {
+          "kind": "file.download",
+          "source": "https://raw.githubusercontent.com/brad38/AllFix-SDK/main/examples/traducao/payload/preview.txt",
+          "sha256": "dd2cf3b4efe61d159a83fd6302ac0a55aa7bf8214e31aa3db406b33b7ddeddcf",
+          "path": "preview.txt"
+        },
+        {
+          "kind": "file.apply",
+          "source": "preview.txt",
+          "sha256": "dd2cf3b4efe61d159a83fd6302ac0a55aa7bf8214e31aa3db406b33b7ddeddcf",
+          "path": "localizacao-teste.txt"
+        }
+      ]
+    }
+  ]
+}

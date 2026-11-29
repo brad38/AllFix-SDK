@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "pages": [
+    {
+      "id": "integracao",
+      "title": "Integração",
+      "placement": "sidebar",
+      "cards": [
+        {
+          "id": "capacidade",
+          "title": "Saudação entre complementos",
+          "text": "Solicita a saudação ao provedor instalado.",
+          "actions": [
+            "consultar"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "consultar",
+      "title": "Consultar provedor",
+      "steps": [
+        {
+          "kind": "capability.invoke",
+          "capability": "exemplo.provedor.saudacao",
+          "version": "1.0.0",
+          "provider": "exemplo.provedor"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "capability": "exemplo.provedor.saudacao",
+      "version": "1.0.0",
+      "provider": "exemplo.provedor"
+    }
+  ]
+}
