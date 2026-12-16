@@ -1536,6 +1536,139 @@
           }
         ]
       }
+    },
+    {
+      "const": {
+        "schema_version": 9,
+        "project_id": "super-odyssey-pc-recomp",
+        "tag": "v1.0.0",
+        "source_url": "https://github.com/Simon3Sarkis/super-odyssey-pc-recomp/releases/tag/v1.0.0",
+        "operations": [],
+        "required_files": [
+          "Super Odyssey PC Recomp/SuperOdysseyRecomp.exe",
+          "Super Odyssey PC Recomp/README.md",
+          "Super Odyssey PC Recomp/recomplauncher.json",
+          "Super Odyssey PC Recomp/SDL3.dll",
+          "Super Odyssey PC Recomp/zig/zig.exe",
+          "Super Odyssey PC Recomp/odysseygen/python.exe"
+        ],
+        "inputs": [],
+        "manual_steps": "Selecione a mídia original de Super Mario Odyssey 1.0.0 ou 1.4.1 em NSP, XCI ou pasta ExeFS/RomFS. Para arquivos, o All-Fix pede as chaves locais e prepara a mídia antes da compilação. Requer AVX2, FMA e BMI2.",
+        "build_profile": "odyssey-1.0.0-prepare",
+        "preparation_media": [
+          {
+            "id": "original-game",
+            "kind": "file_or_directory",
+            "extensions": [
+              ".nsp",
+              ".xci"
+            ],
+            "version": "Switch 1.0.0 ou 1.4.1 (NSP, XCI ou pasta ExeFS/RomFS)"
+          }
+        ]
+      }
+    },
+    {
+      "const": {
+        "schema_version": 9,
+        "project_id": "lasrecomp",
+        "tag": "v0.6.1",
+        "source_url": "https://github.com/peiikai/LASRecomp/releases/tag/v0.6.1",
+        "operations": [],
+        "required_files": [
+          "LAS Recomp/lasrecomp.exe",
+          "LAS Recomp/README.md",
+          "LAS Recomp/SDL3.dll",
+          "LAS Recomp/lasgen/lasgen.exe",
+          "LAS Recomp/zig/zig.exe",
+          "LAS Recomp/gamelib-src/gamelib_entry.c"
+        ],
+        "inputs": [],
+        "manual_steps": "Selecione a mídia original de Link's Awakening 1.0.0, 1.0.1 ou 1.1.0 em NSP, XCI ou pasta ExeFS/RomFS. Para arquivos, o All-Fix pede as chaves locais e prepara a mídia antes da compilação.",
+        "build_profile": "las-0.6.1-prepare",
+        "preparation_media": [
+          {
+            "id": "original-game",
+            "kind": "file_or_directory",
+            "extensions": [
+              ".nsp",
+              ".xci"
+            ],
+            "version": "Switch 1.0.0, 1.0.1 ou 1.1.0 (NSP, XCI ou pasta ExeFS/RomFS)"
+          }
+        ]
+      }
+    },
+    {
+      "const": {
+        "schema_version": 9,
+        "project_id": "mkw-recomp",
+        "tag": "v0.1.18",
+        "source_url": "https://github.com/adriadam10/mkw-recomp/releases/tag/v0.1.18",
+        "operations": [],
+        "required_files": [
+          "mkw-recomp/mkw.exe",
+          "mkw-recomp/SDL3.dll",
+          "mkw-recomp/recomplauncher.json",
+          "mkw-recomp/setup/clang/clang.exe",
+          "mkw-recomp/setup/python/python.exe",
+          "mkw-recomp/setup/src/recomp/gen.py",
+          "mkw-recomp/setup/src/tools/build/build.py"
+        ],
+        "inputs": [],
+        "manual_steps": "Selecione a mídia original de Mario Kart World 1.0.0 ou 1.8.0 em NUP sem compressão, NX ou pasta ExeFS/RomFS e a especificação SM86 local. O fluxo oficial mantém o RomFS no local selecionado.",
+        "build_profile": "mkw-0.1.18-prepare",
+        "preparation_media": [
+          {
+            "id": "original-game",
+            "kind": "file_or_directory",
+            "extensions": [
+              ".nup",
+              ".nx"
+            ],
+            "version": "Switch 2 1.0.0 ou 1.8.0 (NUP sem compressão, NX ou pasta ExeFS/RomFS)"
+          },
+          {
+            "id": "shader-spec",
+            "kind": "file",
+            "extensions": [
+              ".json"
+            ],
+            "version": "Especificacao SM86 instructions.json obtida legitimamente; nao distribua material NVIDIA sem permissao"
+          }
+        ]
+      }
+    },
+    {
+      "const": {
+        "schema_version": 9,
+        "project_id": "dkb-pc-recomp",
+        "tag": "v0.5.1",
+        "source_url": "https://github.com/Lucas-blip-png/dkb-pc-recomp/releases/tag/v0.5.1",
+        "operations": [],
+        "required_files": [
+          "DKB-Setup/DKB-Setup.exe",
+          "DKB-Setup/recomplauncher.json",
+          "DKB-Setup/VERSION",
+          "DKB-Setup/bin/ninja.exe",
+          "DKB-Setup/bin/totk_xlate.exe",
+          "DKB-Setup/python/python.exe",
+          "DKB-Setup/llvm/bin/clang.exe"
+        ],
+        "inputs": [],
+        "manual_steps": "Use Retomar e selecione sua cópia original de Donkey Kong Bananza para Nintendo Switch 2, versão 1.0.0 ou 3.2.0, em arquivo .nup ou pasta com ExeFS e RomFS completos. O GetAll verifica os arquivos e compila o jogo localmente com ferramentas privadas. Ao concluir, use Jogar. Nenhum jogo está incluído.",
+        "build_profile": "dkb-0.5.1-44ba6b1-prepare",
+        "preparation_media": [
+          {
+            "id": "original-game",
+            "kind": "file_or_directory",
+            "extensions": [
+              ".nup"
+            ],
+            "version": "Donkey Kong Bananza 1.0.0 / 3.2.0: NUP ou pasta ExeFS/RomFS"
+          }
+        ]
+      }
     }
   ]
 }
