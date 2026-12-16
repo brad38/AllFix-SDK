@@ -1,5 +1,10 @@
 # Changelog
 
+## SDK 1.9.1
+
+- O schema v9 aceita novos formatos de mídia em perfis existentes de preparação. As receitas anteriores continuam compatíveis.
+- Incluído no All-Fix Desktop 3.6.2. A API de complementos continua na versão 1.0.
+
 ## SDK 1.9.0 — prévia
 
 - Páginas de complemento em tela cheia do aplicativo, foco pelas setas e atalhos para botões da página ativa.
